@@ -91,6 +91,8 @@ details.ctl summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:
     <button id="go" disabled>Loading…</button>
     <div id="status">Loading…</div>
     <div id="bests"></div>
+    <button id="lbOpen" class="lbbtn" data-i="lb"></button>
+    <div id="lbPend" class="lbmsg"></div>
   </div>
 </div>
 
@@ -163,8 +165,46 @@ details.ctl summary:focus-visible{outline:3px solid var(--gold);outline-offset:2
       <span data-i="eBestL"></span><b id="eBest"></b>
     </div>
     <div style="margin-top:12px;font-size:13px;color:var(--muted)" id="eGoal"></div>
+    <div id="eLb">
+      <form class="nick" id="eForm"><input id="eNick" maxlength="16" autocomplete="off" spellcheck="false"><button type="submit" data-i="lbSave"></button></form>
+      <div class="lbmsg" id="eMsg" aria-live="polite"></div>
+      <ol class="lblist" id="eList"></ol>
+      <button class="lbbtn" id="eLbOpen" data-i="lb"></button>
+    </div>
     <div style="margin-top:6px;font-size:13px;color:var(--muted)" data-i="eKeys"></div>
     <div class="btns"><button id="eMenu" data-i="eMenu"></button><button class="p" id="eAgain" data-i="eAgain"></button></div>
+  </div>
+</div>
+
+<style>
+.lbbtn{margin-top:10px;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);font:600 16px Saira,sans-serif}
+.lbmsg{font-size:14px;color:var(--gold);margin-top:6px}.lbmsg:empty{display:none}
+.nick{display:flex;gap:8px;align-items:end;margin-top:12px;text-align:left}
+.nick label{flex:1;font-size:13px;color:var(--muted)}
+.nick input{display:block;flex:1;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:600 16px Saira,sans-serif;-webkit-user-select:text;user-select:text}
+.nick input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nick button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font:600 15px Saira,sans-serif}
+.lblist{list-style:none;margin:10px 0 0;padding:0;text-align:left}
+.lblist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:6px 8px;border-bottom:1px solid var(--line);font-size:15px}
+.lblist li.me{background:rgba(242,193,78,.16);border-radius:8px}
+.lblist li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lblist i{font-style:normal;color:var(--muted)}.lblist small{color:var(--muted);font-size:13px}
+.lblist b{font:800 18px "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lblist li.info{display:block;color:var(--muted);white-space:normal;border:0;padding:16px 8px;text-align:center}
+#board{position:fixed;inset:0;z-index:30;display:flex;align-items:safe center;justify-content:center;padding:16px;background:rgba(6,16,14,.8);overflow:auto}
+#board h2.t{font:400 36px/1.1 "Berkshire Swash",Georgia,serif;margin:0 0 12px}
+#board .opt{text-align:center;font:600 15px/1.2 Saira,sans-serif}#lbList{min-height:200px}
+#end{overflow:auto;place-items:safe center}
+</style>
+<div id="board" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="card">
+    <h2 class="t" id="lbTitle" data-i="lb"></h2>
+    <div class="modes" id="lbTabs"><button class="opt" data-b="mission" data-i="lbMission"></button><button class="opt" data-b="race_solo" data-i="lbSolo"></button><button class="opt" data-b="race_trailer" data-i="lbTow"></button></div>
+    <ol class="lblist" id="lbList"></ol>
+    <form class="nick" id="lbForm"><label><span data-i="lbNick"></span><input id="lbNick" maxlength="16" autocomplete="off" spellcheck="false"></label><button type="submit" data-i="lbSave"></button></form>
+    <div class="lbmsg" id="lbMsg" aria-live="polite"></div>
+    <p class="kbd-hint" style="font-size:13px;color:var(--muted);margin:8px 0 0" data-i="lbNote"></p>
+    <button class="lbbtn" id="lbClose" data-i="lbClose"></button>
   </div>
 </div>
 
@@ -209,6 +249,9 @@ const I18N = {
     gold: 'Gold reindeer medal', silver: 'Silver reindeer medal', bronze: 'Bronze reindeer medal', delivered: 'Delivered',
     eHead: "Presents delivered to Santa's cabin", eDriveL: 'Driving time', eGiftsL: 'Presents delivered', ePenL: 'Penalty for lost ones', eBestL: 'Best result', newTag: ' (new)',
     goal: (g, s, b) => `Gold under ${g}, silver under ${s}, bronze under ${b} (penalty included).`, eKeys: 'Enter: drive again · Esc: menu', eMenu: 'Menu', eAgain: 'Drive again',
+    lb: 'Leaderboard', lbMission: 'Mission', lbSolo: 'Lap, no trailer', lbTow: 'Lap with trailer', lbNick: 'Nickname', lbSave: 'Save', lbClose: 'Close', lbNote: 'Your nickname and best times are visible to everyone.',
+    lbLoading: 'Loading…', lbEmpty: 'No results yet. Be the first!', lbErr: 'The leaderboard is unavailable right now.', lbSending: 'Sending your result…', lbSent: r => r ? `Your result is in. You are number ${r}!` : 'Your result is in, but outside the top 10.', lbFail: "Your result couldn't be sent. It is saved here and the game will try again.",
+    lbAsk: 'Enter a nickname to put your result on the leaderboard.', lbPend: 'You have a result waiting. Add a nickname in the leaderboard.', lbLost: n => n ? `${n} lost` : 'all delivered', lbSaved: 'Nickname saved.',
     failHead: 'Every present fell out', failTitle: 'Mission failed', failGoal: "Santa's sack is empty. Slow down over the bumps and the jump, and try again.",
     allLost: 'All presents lost!',
     gates: { start: 'Start', cabin: "Santa's Cabin", circuit: 'Start · Finish' },
@@ -232,6 +275,9 @@ const I18N = {
     gold: 'Zlatá sobí medaile', silver: 'Stříbrná sobí medaile', bronze: 'Bronzová sobí medaile', delivered: 'Doručeno',
     eHead: 'Dárky doručeny do Santovy chaloupky', eDriveL: 'Čas jízdy', eGiftsL: 'Doručené dárky', ePenL: 'Penalizace za ztracené', eBestL: 'Nejlepší výsledek', newTag: ' (nový)',
     goal: (g, s, b) => `Zlato do ${g}, stříbro do ${s}, bronz do ${b} (včetně penalizace).`, eKeys: 'Enter: jet znovu · Esc: menu', eMenu: 'Menu', eAgain: 'Jet znovu',
+    lb: 'Žebříček', lbMission: 'Mise', lbSolo: 'Kolo bez vozíku', lbTow: 'Kolo s vozíkem', lbNick: 'Přezdívka', lbSave: 'Uložit', lbClose: 'Zavřít', lbNote: 'Přezdívku a nejlepší časy uvidí všichni.',
+    lbLoading: 'Načítám…', lbEmpty: 'Zatím tu nikdo není. Buď první!', lbErr: 'Žebříček teď není dostupný.', lbSending: 'Odesílám výsledek…', lbSent: r => r ? `Výsledek je v žebříčku. Jsi na ${r}. místě!` : 'Výsledek je uložený, ale do TOP 10 se nevešel.', lbFail: 'Výsledek se nepodařilo odeslat. Zůstal uložený a hra to zkusí znovu.',
+    lbAsk: 'Zadej přezdívku a výsledek se objeví v žebříčku.', lbPend: 'Máš neodeslaný výsledek. Doplň v žebříčku přezdívku.', lbLost: n => n ? `ztraceno ${n}` : 'vše doručeno', lbSaved: 'Přezdívka uložena.',
     failHead: 'Vypadly všechny dárky', failTitle: 'Mise selhala', failGoal: 'Santův pytel zůstal prázdný. Přes hrboly a skok zpomal a zkus to znovu.',
     allLost: 'Všechny dárky jsou pryč!',
     gates: { start: 'Start', cabin: 'Santova chaloupka', circuit: 'Start · Cíl' },
@@ -1012,7 +1058,8 @@ function setMute(m) { muted = m; store.set('xm-mute', m); if (eng) eng.m.gain.va
 const KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand' };
 // ovládání menu klávesnicí: šipky (i WASD) přesouvají výběr, Enter/mezerník potvrdí, Esc = zpět
 const uiOpen = () => !$('end').classList.contains('hidden') || !$('menu').classList.contains('hide');
-function navTargets() { const root = !$('end').classList.contains('hidden') ? $('end') : $('menu'); return [...root.querySelectorAll('button, summary')].filter(el => !el.disabled && el.offsetParent !== null); }
+const boardOpen = () => !$('board').classList.contains('hidden');
+function navTargets() { const root = boardOpen() ? $('board') : !$('end').classList.contains('hidden') ? $('end') : $('menu'); return [...root.querySelectorAll('button, summary, input')].filter(el => !el.disabled && el.offsetParent !== null); }
 function moveFocus(dx, dy) {
   const els = navTargets(), cur = document.activeElement;
   if (!els.includes(cur)) { const d = els.find(el => el.id === 'go' || el.id === 'eAgain') || els[0]; if (d) d.focus(); return; }
@@ -1026,12 +1073,18 @@ function moveFocus(dx, dy) {
   if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
 }
 function uiActivate() { const el = document.activeElement; if (el && navTargets().includes(el)) el.click(); else if (!$('end').classList.contains('hidden')) $('eAgain').click(); else if (!$('go').disabled) $('go').click(); }
-function uiBack() { if (!$('end').classList.contains('hidden')) $('eMenu').click(); else if (running && paused) pause(false); }
-function focusDefault() { setTimeout(() => { const el = !$('end').classList.contains('hidden') ? $('eAgain') : $('go'); if (el && !el.disabled && uiOpen()) el.focus(); }, 30); }
+function uiBack() { if (boardOpen()) closeBoard(); else if (!$('end').classList.contains('hidden')) $('eMenu').click(); else if (running && paused) pause(false); }
+function focusDefault() { setTimeout(() => { if (boardOpen()) return; const el = !$('end').classList.contains('hidden') ? $('eAgain') : $('go'); if (el && !el.disabled && uiOpen()) el.focus(); }, 30); }
 const NAVKEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 addEventListener('keydown', e => {
   if (uiOpen()) {
     for (const k in input) input[k] = 0;
+    if (e.target.tagName === 'INPUT') { // psaní přezdívky: písmena patří poli, ven vedou jen šipky nahoru/dolů a Esc
+      if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); moveFocus(...NAVKEYS[e.code]); }
+      else if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat) uiBack(); }
+      return;
+    }
+    if (e.code === 'Tab') return;
     if (NAVKEYS[e.code]) { e.preventDefault(); moveFocus(...NAVKEYS[e.code]); return; }
     if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) uiActivate(); return; }
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { e.preventDefault(); uiBack(); return; }
@@ -1045,7 +1098,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') setMute(!muted);
   if ((e.code === 'Escape' || e.code === 'KeyP') && running && !ended) pause(!paused);
 });
-addEventListener('keyup', e => { if (uiOpen() && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) e.preventDefault(); if (KEYMAP[e.code]) input[KEYMAP[e.code]] = 0; });
+addEventListener('keyup', e => { if (uiOpen() && e.target.tagName !== 'INPUT' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) e.preventDefault(); if (KEYMAP[e.code]) input[KEYMAP[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in input) input[k] = 0; });
 document.querySelectorAll('#touch button').forEach(b => {
   const k = b.dataset.k; b.tabIndex = -1;
@@ -1170,6 +1223,101 @@ $('go').addEventListener('click', () => startGame(false));
 $('eAgain').addEventListener('click', () => startGame(true));
 $('eMenu').addEventListener('click', () => { $('end').classList.add('hidden'); running = false; paused = true; $('menu').classList.remove('hide'); setGo('go'); statusKey = null; $('status').textContent = ''; syncMenu(); for (const el of ['lap', 'mm', 'spd', 'pause', 'hint']) $(el).classList.add('hidden'); focusDefault(); });
 
+// ================================================================ žebříček (Firestore přes REST)
+// Údaje projektu nejsou tajné, zápis hlídají pravidla databáze (soubor firestore.rules).
+const LB = {
+  root: 'projects/santas-delivery-pick-up/databases/(default)/documents',
+  nick: store.get('xm-nick', ''), sent: store.get('xm-lb-sent', {}), pending: store.get('xm-lb-pending', {}),
+  cache: {}, state: {}, busy: {},
+  async call(method, body) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch('https://firestore.googleapis.com/v1/' + this.root + ':' + method, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+      if (!r.ok) { const e = new Error('Firestore ' + r.status); e.status = r.status; throw e; }
+      return await r.json();
+    } finally { clearTimeout(to); }
+  },
+  async top(b, fresh) {
+    const c = this.cache[b]; if (!fresh && c && Date.now() - c.at < 60000) return c.rows;
+    const res = await this.call('runQuery', { structuredQuery: { from: [{ collectionId: b }], orderBy: [{ field: { fieldPath: 'time' }, direction: 'ASCENDING' }], limit: 25 } });
+    const seen = new Set(), rows = [];
+    for (const r of res) {
+      const f = r.document && r.document.fields; if (!f || !f.name || !f.time) continue;
+      const name = String(f.name.stringValue || ''), key = name.toLowerCase(); if (!name || seen.has(key)) continue;
+      seen.add(key); rows.push({ name, time: Number(f.time.integerValue) / 1000, lost: Number(f.lost && f.lost.integerValue) || 0 });
+    }
+    rows.length = Math.min(rows.length, 10); this.cache[b] = { at: Date.now(), rows }; return rows;
+  },
+  save() { store.set('xm-lb-sent', this.sent); store.set('xm-lb-pending', this.pending); },
+  offer(b, t, lost) { // nový výsledek: posílá se jen osobní rekord
+    const ms = Math.round(t * 1000), p = this.pending[b]; this.state[b] = null;
+    if ((this.sent[b] != null && this.sent[b] <= ms) || (p && p.ms <= ms)) { if (p) this.flush(b); return; }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), v => 'abcdefghijklmnopqrstuvwxyz012345'[v & 31]).join('');
+    this.pending[b] = { ms, lost, id }; this.save(); this.flush(b);
+  },
+  async flush(b) {
+    const p = this.pending[b]; if (!p || !this.nick || this.busy[b]) { renderLb(); return; }
+    this.busy[b] = true; this.state[b] = 'sending'; renderLb(); let ok = false;
+    const name = this.nick;
+    try {
+      try {
+        await this.call('commit', { writes: [{ update: { name: `${this.root}/${b}/${p.id}`, fields: { name: { stringValue: name }, time: { integerValue: String(p.ms) }, lost: { integerValue: String(p.lost) } } }, updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] });
+      } catch (e) { if (e.status !== 409) throw e; } // 409 = už uloženo při minulém pokusu
+      ok = true; if (this.sent[b] == null || p.ms < this.sent[b]) this.sent[b] = p.ms;
+      if (this.pending[b] === p) delete this.pending[b];
+      this.save(); this.state[b] = 'sent'; delete this.cache[b];
+    } catch (e) { this.state[b] = 'fail'; }
+    this.busy[b] = false; renderLb();
+    if (ok && this.pending[b]) this.flush(b);
+  },
+  setNick(v) {
+    v = v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(); if (!v) return false;
+    if (v !== this.nick) { this.nick = v; this.sent = {}; store.set('xm-nick', v); this.save(); }
+    for (const b of ['mission', 'race_solo', 'race_trailer']) this.flush(b);
+    return true;
+  }
+};
+let boardTab = 'mission', boardFrom = null, boardNote = null;
+function fillList(el, rows, max) {
+  el.textContent = '';
+  if (typeof rows === 'string') { const li = document.createElement('li'); li.className = 'info'; li.textContent = tr(rows); el.append(li); return; }
+  rows.slice(0, max).forEach((r, i) => {
+    const li = document.createElement('li'); if (LB.nick && r.name.toLowerCase() === LB.nick.toLowerCase()) li.className = 'me';
+    const add = (tag, t) => { const x = document.createElement(tag); x.textContent = t; li.append(x); };
+    add('i', i + 1 + '.'); add('span', r.name); add('small', el.dataset.b === 'mission' ? tr('lbLost', r.lost) : ''); add('b', fmt(r.time)); el.append(li);
+  });
+}
+async function loadList(el, b, max) {
+  el.dataset.b = b; if (!LB.cache[b]) fillList(el, 'lbLoading');
+  let rows; try { rows = await LB.top(b); if (!rows.length) rows = 'lbEmpty'; } catch (e) { rows = 'lbErr'; }
+  if (el.dataset.b === b) fillList(el, rows, max);
+  return Array.isArray(rows) ? rows : null;
+}
+function lbStateText(b, rows) {
+  const s = LB.state[b]; if (s === 'sending') return tr('lbSending'); if (s === 'fail') return tr('lbFail');
+  if (s === 'sent') { if (!rows) return ''; const i = rows.findIndex(r => r.name.toLowerCase() === LB.nick.toLowerCase()); return tr('lbSent', i + 1); }
+  return LB.pending[b] && !LB.nick ? tr('lbAsk') : '';
+}
+async function renderEndBoard() {
+  if (!endState || !endState.lb) return;
+  $('eForm').classList.toggle('hidden', !!LB.nick); $('eNick').placeholder = tr('lbNick'); $('eNick').setAttribute('aria-label', tr('lbNick'));
+  $('eMsg').textContent = lbStateText('mission'); const rows = await loadList($('eList'), 'mission', 5); $('eMsg').textContent = lbStateText('mission', rows);
+}
+async function renderBoard() {
+  if (!boardOpen()) return; const b = boardTab;
+  for (const x of $('lbTabs').children) x.setAttribute('aria-pressed', x.dataset.b === b);
+  $('lbMsg').textContent = lbStateText(b) || (boardNote ? tr(boardNote) : ''); const rows = await loadList($('lbList'), b, 10);
+  if (b === boardTab) $('lbMsg').textContent = lbStateText(b, rows) || (boardNote ? tr(boardNote) : '');
+}
+function renderLb() { $('lbPend').textContent = !LB.nick && Object.keys(LB.pending).length ? tr('lbPend') : ''; renderBoard(); if (ended) renderEndBoard(); }
+function openBoard() { boardFrom = document.activeElement; boardNote = null; boardTab = mode === 'race' ? (withTrailer ? 'race_trailer' : 'race_solo') : 'mission'; $('lbNick').value = LB.nick; $('board').classList.remove('hidden'); renderBoard(); if (LB.pending[boardTab] && LB.nick) LB.flush(boardTab); $('lbClose').focus({ preventScroll: true }); }
+function closeBoard() { $('board').classList.add('hidden'); if (boardFrom && boardFrom.offsetParent) boardFrom.focus(); else focusDefault(); }
+$('lbOpen').onclick = $('eLbOpen').onclick = openBoard; $('lbClose').onclick = closeBoard;
+$('lbTabs').onclick = e => { const b = e.target.closest('button'); if (b) { boardTab = b.dataset.b; renderBoard(); } };
+$('lbForm').onsubmit = e => { e.preventDefault(); if (LB.setNick($('lbNick').value)) { $('lbNick').value = LB.nick; boardNote = 'lbSaved'; renderLb(); $('lbClose').focus(); } };
+$('eForm').onsubmit = e => { e.preventDefault(); if (LB.setNick($('eNick').value)) { renderLb(); $('eAgain').focus(); } };
+langHooks.push(renderLb); renderLb();
+if (LB.nick) for (const b in LB.pending) LB.flush(b); // co se minule neodeslalo
 function medalOf(t) { const m = TUNE.medal; return tr(t <= m[0] ? 'gold' : t <= m[1] ? 'silver' : t <= m[2] ? 'bronze' : 'delivered'); }
 function renderEnd() {
   const e = endState; if (!e) return;
@@ -1185,7 +1333,8 @@ function showEnd(fail) {
   const total = lapT + lostCount * 5;
   const nb = !fail && (bestMission == null || total < bestMission); if (nb) { bestMission = total; store.set('xm-best-mission', total); }
   endState = { fail, total, drive: lapT, lost: lostCount, count: gifts.length, nb }; renderEnd();
-  $('end').classList.toggle('fail', fail);
+  $('end').classList.toggle('fail', fail); $('eLb').classList.toggle('hidden', fail);
+  if (!fail) { endState.lb = true; LB.offer('mission', total, lostCount); renderEndBoard(); }
   if (fail) { flash(tr('allLost'), 1400, false, true); tone(220, 0.5, 'sawtooth', 0.08); tone(165, 0.7, 'sawtooth', 0.08, 0.3); } else bell();
   setTimeout(() => { $('end').classList.remove('hidden'); focusDefault(); }, fail ? 1500 : 1200);
 }
@@ -1216,6 +1365,7 @@ function progress(dt) {
       const last = lapT, nb = bestLap == null || last < bestLap;
       if (nb) { bestLap = last; store.set('xm-best-lap', last); }
       flash(`${tr('lap', lap, fmt(last))}<small>${nb ? tr('newBest') : tr('best', fmt(bestLap))}</small>`, 2400); bell();
+      LB.offer(trailerOn ? 'race_trailer' : 'race_solo', last, 0);
       lap++; nextCp = 0; lapT = 0; $('llast').textContent = fmt(last); $('lbest').textContent = fmt(bestLap);
     } else if (mode === 'mission' && ci >= T.N - 14) finishMission();
   }
