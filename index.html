@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Santa's Delivery</title>
-<meta name="claude:search" content="Christmas 3D driving game in the browser: haul unsecured presents in a Land Cruiser pickup with a towed trailer across snowy terrain to Santa's cabin, with a 5-second penalty for every present that falls out and a failed mission if all are lost. Also a snowy circuit time trial and free drive, with or without the trailer, cab camera with a turning steering wheel, keyboard-only menu, English and Czech.">
+<meta name="claude:search" content="Christmas 3D driving game in the browser: race computer drivers or haul unsecured presents in a Land Cruiser pickup with a towed trailer across snowy terrain to Santa's cabin, with a 5-second penalty for every present that falls out and a failed mission if all are lost. Also a snowy circuit time trial and free drive, with or without the trailer, cab camera with a turning steering wheel, keyboard-only menu, English and Czech.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -49,6 +49,17 @@ details.ctl summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:
 #go:disabled{opacity:.55;cursor:wait}
 #status{margin:10px 0 0;font-size:13px;color:var(--muted);min-height:1.2em}
 #bests{font-size:14px;color:var(--gold);margin-top:6px}
+#modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lvls{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.lvls button{min-height:54px;padding:4px 0;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.lvls b{display:block;font:800 22px/1.1 "Saira Condensed",sans-serif}.lvls span{font-size:13px;letter-spacing:-1px;color:var(--gold)}
+.lvls button[aria-pressed=true],.trn button[aria-pressed=true]{border-color:var(--gold);background:rgba(242,193,78,.14)}
+.lvls button:disabled{opacity:.4;cursor:default}
+.lvinfo{margin-top:8px;font-size:14px;color:var(--muted)}.lvinfo:empty{display:none}.lvinfo b{color:var(--ink);font-size:16px}.lvinfo div{color:var(--gold)}
+.trn{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.vsset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.vsset .w{grid-column:1/-1}
+#modes button:first-child{grid-column:1/-1}
+.lblist em{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;border:1px solid rgba(255,255,255,.5)}.trn .opt{text-align:center;font:800 21px/1 "Saira Condensed",sans-serif}
+@media (max-width:560px){.lvls{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .lang{float:right;display:flex;gap:6px;margin:4px 0 0 12px}
 .lang button{min-width:44px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font:700 14px Saira,sans-serif}
 .lang button[aria-pressed=true]{border-color:var(--gold);background:rgba(242,193,78,.16)}
@@ -58,21 +69,31 @@ details.ctl summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:
   <div class="card">
     <div class="lang" id="lang" role="group" aria-label="Language / Jazyk"><button data-l="en" aria-pressed="true">EN</button><button data-l="cs" aria-pressed="false">CZ</button></div>
     <h1 data-i="title"></h1>
-    <p class="lead" data-i="lead"></p>
+    <p class="lead" id="lead" data-i="lead"></p>
     <div class="sec">
       <h2 data-i="mode"></h2>
       <div class="modes" id="modes">
+        <button class="opt" data-mode="campaign" aria-pressed="false"><b data-i="mCamp"></b><span data-i="mCampS"></span></button>
         <button class="opt" data-mode="mission" aria-pressed="true"><b data-i="mMission"></b><span data-i="mMissionS"></span></button>
+        <button class="opt" data-mode="vs" aria-pressed="false"><b data-i="mVs"></b><span data-i="mVsS"></span></button>
         <button class="opt" data-mode="race" aria-pressed="false"><b data-i="mRace"></b><span data-i="mRaceS"></span></button>
         <button class="opt" data-mode="free" aria-pressed="false"><b data-i="mFree"></b><span data-i="mFreeS"></span></button>
       </div>
     </div>
-    <div class="sec">
+    <div class="sec" id="secCamp">
+      <h2 data-i="cHead"></h2>
+      <div class="lvls" id="lvls"></div>
+      <div class="lvinfo" id="lvInfo" aria-live="polite"></div>
+    </div>
+    <div class="sec vsset" id="secVs">
+      <div><h2 data-i="vsOppH"></h2><div class="trn" data-k="vsOpp"><button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button></div></div>
+      <div><h2 data-i="vsLapsH"></h2><div class="trn" data-k="vsLaps"><button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button><button class="opt" data-v="5">5</button></div></div>
+      <div class="w"><h2 data-i="vsSkillH"></h2><div class="trn" data-k="vsSkill"><button class="opt" data-v="0" data-i="vsS0"></button><button class="opt" data-v="1" data-i="vsS1"></button><button class="opt" data-v="2" data-i="vsS2"></button></div></div>
+    </div>
+    <div class="sec" id="secTrl">
       <h2 data-i="trlHead"></h2>
-      <div class="row2" id="trl">
-        <button class="opt" data-t="1" aria-pressed="true"><b data-i="withT"></b></button>
-        <button class="opt" data-t="0" aria-pressed="false"><b data-i="noT"></b></button>
-      </div>
+      <div class="trn" id="trl"><button class="opt" data-t="0">0</button><button class="opt" data-t="1">1</button><button class="opt" data-t="2">2</button><button class="opt" data-t="3">3</button></div>
+      <div class="lvinfo" id="trlNote"></div>
     </div>
     <div class="cols"><div class="sec"><h2 data-i="carCol"></h2><div class="sw" id="swCar"></div></div>
     <div class="sec"><h2 data-i="trlCol"></h2><div class="sw" id="swTrl"></div></div></div>
@@ -85,9 +106,8 @@ details.ctl summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:
         <kbd>C</kbd><span data-i="kC"></span>
         <kbd>M</kbd><span data-i="kM"></span>
         <kbd>Esc / P</kbd><span data-i="kEsc"></span>
-      </div></details>
+      </div><p class="kbd-hint" data-i="kbdHint"></p></details>
     </div>
-    <p class="kbd-hint" data-i="kbdHint"></p>
     <button id="go" disabled>Loading…</button>
     <div id="status">Loading…</div>
     <div id="bests"></div>
@@ -129,7 +149,7 @@ details.ctl summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:
 #end .tot{font:800 64px/1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums}
 #end .lines{display:grid;grid-template-columns:1fr auto;gap:4px 16px;max-width:320px;margin:14px auto 0;text-align:left;color:var(--muted)}
 #end .lines b{color:var(--ink);font:600 17px "Saira Condensed",sans-serif;text-align:right}
-#end .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+#end .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
 #end .btns button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:800 20px "Saira Condensed",sans-serif}
 #end .btns button.p{background:var(--red);border-color:var(--red)}
 #end .btns button:focus-visible,#go:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -137,7 +157,10 @@ details.ctl summary:focus-visible{outline:3px solid var(--gold);outline-offset:2
 </style>
 <div class="hud" id="lap">
   <div class="t" id="lt">0:00.00</div>
+  <div class="r hidden" id="rPos"><span data-i="hPos"></span><b id="lpos" class="g"></b></div>
   <div class="r" id="rGifts"><span data-i="hGifts"></span><b id="lgifts" class="g">10 / 10</b></div>
+  <div class="r" id="rNeed"><span data-i="hNeed"></span><b id="lneed"></b></div>
+  <div class="r" id="rLimit"><span data-i="hLimit"></span><b id="llimit" class="pen"></b></div>
   <div class="r" id="rPen"><span data-i="hPen"></span><b id="lpen" class="pen">+0 s</b></div>
   <div class="r" id="rLap"><span data-i="hLap"></span><b id="lnum">1</b></div>
   <div class="r"><span data-i="hCp"></span><b id="lcp">0 / 7</b></div>
@@ -158,7 +181,8 @@ details.ctl summary:focus-visible{outline:3px solid var(--gold);outline-offset:2
     <div style="color:var(--muted)" id="eHead"></div>
     <div class="medal" id="eMedal"></div>
     <div class="tot" id="eTot"></div>
-    <div class="lines">
+    <ol class="lblist hidden" id="eVs"></ol>
+    <div class="lines" id="eLines">
       <span data-i="eDriveL"></span><b id="eDrive"></b>
       <span data-i="eGiftsL"></span><b id="eGifts"></b>
       <span data-i="ePenL"></span><b id="ePen"></b>
@@ -171,8 +195,8 @@ details.ctl summary:focus-visible{outline:3px solid var(--gold);outline-offset:2
       <ol class="lblist" id="eList"></ol>
       <button class="lbbtn" id="eLbOpen" data-i="lb"></button>
     </div>
-    <div style="margin-top:6px;font-size:13px;color:var(--muted)" data-i="eKeys"></div>
-    <div class="btns"><button id="eMenu" data-i="eMenu"></button><button class="p" id="eAgain" data-i="eAgain"></button></div>
+    <div style="margin-top:6px;font-size:13px;color:var(--muted)" id="eKeysT"></div>
+    <div class="btns"><button id="eMenu" data-i="eMenu"></button><button class="p" id="eAgain" data-i="eAgain"></button><button class="p hidden" id="eNext" data-i="eNext"></button></div>
   </div>
 </div>
 
@@ -209,7 +233,7 @@ details.ctl summary:focus-visible{outline:3px solid var(--gold);outline-offset:2
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="models.js"></script>
+<script src="models.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -226,18 +250,18 @@ const HITCH = V3(0, 3.7, -147);          // oko oje na kouli tažného
 const HALF = 400, CS = 2.5, GN = Math.round(2 * HALF / CS) + 1;
 const HW = 7;
 // Ladění náročnosti mise (vyladěno testovacími jízdami)
-const TUNE = { wash: 0.13, mogul: 0.55, mogul2: 0.65, kick: 2.3, bank: 0.25, giftMu: 0.55, giftGiftMu: 0.8, medal: [57, 63, 72] };
+const TUNE = { wash: 0.13, mogul: 0.55, mogul2: 0.6, kick: 1.8, bank: 0.25, giftMu: 0.55, giftGiftMu: 0.8, medal: [57, 63, 72] };
 const COLORS = ['#c9362f', '#f1efe9', '#dcc0a8', '#2f5d3a', '#2b2d31', '#3a6ea5', '#5b4079', '#d9b45a'];
 let LS = null; try { LS = window.localStorage; LS.getItem('x'); } catch (e) { LS = null; }
 const store = { get(k, d) { try { const v = LS && LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { LS && LS.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const I18N = {
   en: {
     title: "Santa's Delivery", lead: "The presents aren't strapped down. Get them across the snowy terrain to Santa's cabin. Every present that falls out adds 5 seconds, and if you lose them all, the mission fails.",
-    mode: 'Mode', mMission: 'Mission: presents', mMissionS: 'Trail to the cabin, 10 presents', mRace: 'Time trial', mRaceS: 'Circuit laps through 7 checkpoints', mFree: 'Free drive', mFreeS: 'No timer, go anywhere',
-    trlHead: 'Trailer for time trial and free drive (always on in the mission)', withT: 'With trailer', noT: 'No trailer', carCol: 'Car colour', trlCol: 'Trailer colour', same: 'Same as car',
+    mode: 'Mode', mVs: 'Race', mVsS: 'Against up to 3 computer drivers', vsOppH: 'Opponents', vsLapsH: 'Laps', vsSkillH: 'Difficulty', vsS0: 'Easy', vsS1: 'Medium', vsS2: 'Hard', hPos: 'Position', vsPlace: (p, n) => `${p}${['', 'st', 'nd', 'rd'][p] || 'th'} of ${n}`, vsFinal: 'Final lap', vsLap: (a, b) => `Lap ${a} / ${b}`, vsLapsN: n => `${n} ${n === 1 ? 'lap' : 'laps'}`, vsHead: (l, t) => `Race finished · ${l} · ${t === 0 ? 'no trailer' : t === 1 ? '1 trailer' : t + ' trailers'}`, vsYou: 'You', vsBehind: m => `${m} m behind`, vsBest: t => `Your best lap: ${t}`, mCamp: 'Campaign', mCampS: '8 routes, up to 3 trailers', cHead: 'Level', cInfo: (g, t, n, l) => `${g} presents · ${t === 0 ? 'no trailer' : t === 1 ? '1 trailer' : t + ' trailers'} · deliver at least ${n}${l ? ` · limit ${fmt(l)}` : ''}`, cGoal: (a, b) => `★★★ under ${a}, ★★ under ${b}.`, cFailLost: n => `You needed to deliver at least ${n}. Slow down before the bumps.`, cFailTime: 'You ran out of time. Go faster on the straights.', cDone: 'You finished the whole campaign!', eNext: 'Next level', eKeysC: 'Enter: confirm · Esc: menu', hNeed: 'Needed', hLimit: 'Time left', timeUp: 'Time is up!', tooMany: 'Too many presents lost!', trlRace: 'The time trial allows one trailer at most. Try more in a race or free drive.', mMission: 'Mission: presents', mMissionS: 'Trail to the cabin, 10 presents', mRace: 'Time trial', mRaceS: 'Circuit laps through 7 checkpoints', mFree: 'Free drive', mFreeS: 'No timer, go anywhere',
+    trlHead: 'Number of trailers', withT: 'With trailer', noT: 'No trailer', carCol: 'Car colour', trlCol: 'Trailer colour', same: 'Same as car',
     controls: 'Controls', kWasd: 'W A S D / arrows', kWasdS: 'throttle, steering, brake and reverse', kSpace: 'Space', kSpaceS: 'handbrake', kR: 'put the car back on the track (presents come along)', kC: 'camera: chase, far, bonnet, cab', kM: 'sound', kEsc: 'pause and menu',
     kbdHint: 'The whole menu works with the keyboard: arrows to choose, Enter or Space to confirm, Esc to return to the game.',
-    loading: 'Loading…', loadingLibs: 'Loading the 3D engine, physics and models…', building: 'Building the car and trailer…', go: "Let's go", resume: 'Resume', restart: 'Restart from the start',
+    loading: 'Loading…', loadingLibs: 'Loading the 3D engine, physics and models…', building: 'Preparing the trail…', go: "Let's go", resume: 'Resume', restart: 'Restart from the start',
     ready: (m, c) => `Mission trail ${m} km · circuit ${c} km`, errThree: "The 3D library didn't load. Check your connection and reload the page.", errModels: "The models didn't load. Reload the page.", errUnpack: 'Could not unpack the models: ',
     bestM: 'Mission: ', bestL: 'Circuit lap: ',
     hGifts: 'Presents', hPen: 'Penalty', hLap: 'Lap', hCp: 'Checkpoint', hLast: 'Last', hBest: 'Best', pause: 'Pause',
@@ -259,11 +283,11 @@ const I18N = {
   },
   cs: {
     title: 'Santova zásilka', lead: 'Naložené dárky nejsou ničím zajištěné. Doveď je přes zasněžený terén do Santovy chaloupky. Za každý dárek, který cestou vypadne, dostaneš 5 sekund navíc. Když ztratíš všechny, mise selže.',
-    mode: 'Režim', mMission: 'Mise: dárky', mMissionS: 'Trať do chaloupky, 10 dárků', mRace: 'Časovka', mRaceS: 'Kola na okruhu přes 7 checkpointů', mFree: 'Volná jízda', mFreeS: 'Bez času, jezdi kam chceš',
-    trlHead: 'Vozík pro časovku a volnou jízdu (v misi je vždy)', withT: 'S vozíkem', noT: 'Bez vozíku', carCol: 'Barva auta', trlCol: 'Barva vozíku', same: 'Jako auto',
+    mode: 'Režim', mVs: 'Závod', mVsS: 'Proti počítači, až 3 soupeři', vsOppH: 'Soupeři', vsLapsH: 'Počet kol', vsSkillH: 'Obtížnost', vsS0: 'Lehká', vsS1: 'Střední', vsS2: 'Těžká', hPos: 'Pozice', vsPlace: (p, n) => `${p}. místo z ${n}`, vsFinal: 'Poslední kolo', vsLap: (a, b) => `Kolo ${a} / ${b}`, vsLapsN: n => `${n} ${n === 1 ? 'kolo' : n < 5 ? 'kola' : 'kol'}`, vsHead: (l, t) => `Závod dokončen · ${l} · ${t === 0 ? 'bez vozíku' : t === 1 ? '1 vozík' : t + ' vozíky'}`, vsYou: 'Ty', vsBehind: m => `${m} m zpět`, vsBest: t => `Tvoje nejlepší kolo: ${t}`, mCamp: 'Kampaň', mCampS: '8 tras, až 3 vozíky', cHead: 'Úroveň', cInfo: (g, t, n, l) => `${g} ${g < 5 ? 'dárky' : 'dárků'} · ${t === 0 ? 'bez vozíku' : t === 1 ? '1 vozík' : t + ' vozíky'} · doruč aspoň ${n}${l ? ` · limit ${fmt(l)}` : ''}`, cGoal: (a, b) => `★★★ do ${a}, ★★ do ${b}.`, cFailLost: n => `Bylo potřeba doručit aspoň ${n}. Před hrboly zpomal.`, cFailTime: 'Vypršel čas. Na rovinkách přidej.', cDone: 'Máš hotovou celou kampaň!', eNext: 'Další úroveň', eKeysC: 'Enter: potvrdit · Esc: menu', hNeed: 'Potřeba', hLimit: 'Zbývá čas', timeUp: 'Čas vypršel!', tooMany: 'Moc ztracených dárků!', trlRace: 'V časovce jde zapřáhnout nejvýš jeden vozík. Víc jich vyzkoušej v závodě nebo ve volné jízdě.', mMission: 'Mise: dárky', mMissionS: 'Trať do chaloupky, 10 dárků', mRace: 'Časovka', mRaceS: 'Kola na okruhu přes 7 checkpointů', mFree: 'Volná jízda', mFreeS: 'Bez času, jezdi kam chceš',
+    trlHead: 'Počet vozíků', withT: 'S vozíkem', noT: 'Bez vozíku', carCol: 'Barva auta', trlCol: 'Barva vozíku', same: 'Jako auto',
     controls: 'Ovládání', kWasd: 'W A S D / šipky', kWasdS: 'plyn, zatáčení, brzda a couvání', kSpace: 'Mezerník', kSpaceS: 'ruční brzda', kR: 'vrátit auto na trať (dárky jedou s ním)', kC: 'kamera: za autem, z dálky, z kapoty, z kabiny', kM: 'zvuk', kEsc: 'pauza a menu',
     kbdHint: 'Celé menu jde ovládat klávesnicí: šipky vybírají, Enter nebo mezerník potvrdí, Esc vrátí do hry.',
-    loading: 'Načítám…', loadingLibs: 'Načítám 3D knihovnu, fyziku a modely…', building: 'Sestavuji auto a vozík…', go: 'Jedeme', resume: 'Pokračovat', restart: 'Začít znovu od startu',
+    loading: 'Načítám…', loadingLibs: 'Načítám 3D knihovnu, fyziku a modely…', building: 'Připravuji trať…', go: 'Jedeme', resume: 'Pokračovat', restart: 'Začít znovu od startu',
     ready: (m, c) => `Trasa mise ${m} km · okruh ${c} km`, errThree: '3D knihovna se nenačetla. Zkontroluj připojení a obnov stránku.', errModels: 'Modely se nenačetly. Obnov stránku.', errUnpack: 'Modely se nepodařilo rozbalit: ',
     bestM: 'Mise: ', bestL: 'Kolo okruhu: ',
     hGifts: 'Dárky', hPen: 'Penalizace', hLap: 'Kolo', hCp: 'Checkpoint', hLast: 'Poslední', hBest: 'Nejlepší', pause: 'Pauza',
@@ -298,10 +322,49 @@ function applyLang() {
   for (const h of langHooks) h();
 }
 applyLang();
-let mode = store.get('xm-mode', 'mission'), withTrailer = store.get('xm-trl', true);
-let carPaint = store.get('xm-car', '#c9362f'), trlPaint = store.get('xm-trlc', '#5b4079'), trlSame = store.get('xm-same', false);
+let mode = store.get('xm-mode', 'campaign'), nTrl = store.get('xm-trln', store.get('xm-trl', true) ? 1 : 0), camp = store.get('xm-camp', {}), campSel = store.get('xm-camp-sel', 1), vsOpp = store.get('xm-vs-opp', 2), vsLaps = store.get('xm-vs-laps', 2), vsSkill = store.get('xm-vs-skill', 1);
+let carPaint = store.get('xm-car', '#c9362f'), trlPaint = store.get('xm-trlc', '#c9362f'), trlSame = store.get('xm-same', false);
 let bestLap = store.get('xm-best-lap', null), bestMission = store.get('xm-best-mission', null);
 const fmt = t => { if (t == null) return '–'; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
+
+// ================================================================ úrovně kampaně
+// feat: [typ, začátek 0..1, konec 0..1 nebo poloměr, síla]; bed = dárky na korbě, tubs = dárky v jednotlivých vozících
+const LEVELS = [
+  { id: 1, seed: 71, hill: 26, trees: 0.9, theme: 'day', bed: 4, tubs: [], need: 2, stars: [32, 39],
+    pts: [[-160, -60], [-100, -90], [-40, -60], [20, -80], [80, -40], [140, -60], [200, -10]],
+    feat: [['wave', 0.25, 0.4, 0.4], ['logs', 0.55, 0.65, 0.5], ['wash', 0.75, 0.85, 0.12]],
+    en: ['First delivery', 'Just the pickup, no trailer. Get a feel for how the presents move.'], cs: ['První zásilka', 'Jen pickup bez vozíku. Zjisti, jak se dárky při jízdě chovají.'] },
+  { id: 2, seed: 142, hill: 34, trees: 0.8, theme: 'morning', bed: 4, tubs: [4], need: 4, stars: [44, 53],
+    pts: [[-180, 80], [-120, 40], [-60, 70], [0, 20], [60, 60], [120, 20], [170, 60], [230, 30], [262, -34]],
+    feat: [['logs', 0.2, 0.28, 0.42], ['bank', 0.4, 0.52, 0.18], ['wave', 0.62, 0.74, 0.5], ['logs', 0.84, 0.9, 0.46]],
+    en: ['Hook it up', 'The first trailer. It cuts corners and swings on side slopes.'], cs: ['Zapřaháme', 'První vozík. V zatáčkách si nadjíždí a na bočním svahu se houpe.'] },
+  { id: 3, seed: 233, hill: 38, trees: 1.35, theme: 'day', bed: 4, tubs: [6], need: 5, stars: [60, 70],
+    pts: [[-200, -150], [-140, -110], [-150, -40], [-80, 0], [-10, -40], [50, -90], [120, -60], [130, 20], [190, 60], [255, 30]],
+    feat: [['wash', 0.1, 0.18, 0.13], ['logs', 0.24, 0.36, 0.43], ['jump', 0.47, 0, 1.6], ['logs', 0.58, 0.7, 0.46], ['wash', 0.78, 0.88, 0.14]],
+    en: ['Log road', 'A forest road full of logs under the snow. Take them slowly.'], cs: ['Lesní cesta', 'Pod sněhem leží jeden kmen vedle druhého. Přes ně pomalu.'] },
+  { id: 4, seed: 318, hill: 30, trees: 0.7, theme: 'morning', bed: 4, tubs: [6], need: 5, stars: [56, 68],
+    pts: [[200, -180], [120, -200], [50, -150], [70, -70], [10, -20], [-70, -50], [-140, -10], [-120, 70], [-40, 100], [40, 80]],
+    feat: [['ice', 0.2, 26], ['logs', 0.33, 0.4, 0.52], ['ice', 0.5, 30], ['bank', 0.6, 0.7, 0.18], ['ice', 0.8, 30]],
+    en: ['Frozen lakes', 'Three frozen lakes. Brake before the ice, not on it.'], cs: ['Zamrzlá jezera', 'Tři zamrzlá jezera. Brzdi před ledem, ne až na něm.'] },
+  { id: 5, seed: 404, hill: 34, trees: 0.8, theme: 'day', bed: 4, tubs: [5, 5], need: 7, stars: [71, 82],
+    pts: [[-230, 150], [-150, 170], [-80, 120], [-90, 40], [-20, 0], [60, 30], [110, 100], [190, 110], [240, 40], [210, -40], [130, -70]],
+    feat: [['wave', 0.12, 0.22, 0.4], ['logs', 0.32, 0.4, 0.4], ['bank', 0.5, 0.6, 0.16], ['jump', 0.68, 0, 1.3], ['logs', 0.82, 0.9, 0.42]],
+    en: ['Double trouble', 'Two trailers in a row. Leave room in the corners and avoid sharp steering.'], cs: ['Dva za sebou', 'Dva vozíky za sebou. V zatáčkách si nech místo a netrhej volantem.'] },
+  { id: 6, seed: 521, hill: 34, trees: 1.0, theme: 'storm', bed: 0, tubs: [0, 0], big: true, need: 3, stars: [72, 82],
+    pts: [[-120, -220], [-180, -150], [-130, -80], [-50, -100], [20, -60], [10, 20], [-60, 70], [-30, 140], [50, 160], [130, 120]],
+    feat: [['bank', 0.14, 0.26, 0.15], ['logs', 0.36, 0.44, 0.35], ['wave', 0.52, 0.64, 0.45], ['wash', 0.72, 0.8, 0.1], ['logs', 0.85, 0.91, 0.35]],
+    en: ['Giant presents', 'Five tall presents that tip over easily, and a snowstorm on top.'], cs: ['Obří dárky', 'Pět vysokých dárků, které se snadno převrátí. A do toho vánice.'] },
+  { id: 7, seed: 616, hill: 36, trees: 1.0, theme: 'night', bed: 4, tubs: [6, 6], need: 8, limit: 110, stars: [96, 108],
+    pts: [[240, 200], [160, 220], [90, 170], [110, 90], [40, 40], [-50, 60], [-110, 130], [-200, 110], [-230, 20], [-170, -50], [-80, -60], [-20, -120]],
+    feat: [['logs', 0.1, 0.17, 0.4], ['wave', 0.25, 0.35, 0.45], ['ice', 0.45, 24], ['bank', 0.55, 0.65, 0.16], ['jump', 0.72, 0, 1.3], ['logs', 0.82, 0.9, 0.45]],
+    en: ['Before midnight', 'A night drive with headlights and a time limit.'], cs: ['Do půlnoci', 'Noční jízda se světly a s časovým limitem.'] },
+  { id: 8, seed: 777, hill: 36, trees: 1.0, theme: 'dusk', bed: 4, tubs: [6, 6, 6], need: 11, stars: [145, 172],
+    pts: [[-250, -200], [-170, -230], [-90, -190], [-80, -110], [-160, -60], [-220, 10], [-190, 90], [-100, 110], [-30, 60], [30, 0], [40, -90], [110, -150], [200, -130], [230, -40], [170, 30], [120, 100], [190, 170], [262, 180]],
+    feat: [['wash', 0.07, 0.12, 0.1], ['logs', 0.18, 0.24, 0.35], ['bank', 0.3, 0.37, 0.15], ['wave', 0.42, 0.49, 0.4], ['ice', 0.56, 26], ['logs', 0.64, 0.7, 0.42], ['jump', 0.77, 0, 1.3], ['logs', 0.86, 0.92, 0.42]],
+    en: ["Santa's express", 'Three trailers, 22 presents and everything the winter has to offer.'], cs: ['Santův expres', 'Tři vozíky, 22 dárků a všechno, co zima umí.'] }
+];
+const giftsOf = L => L.big ? 5 : L.bed + L.tubs.reduce((a, b) => a + b, 0);
+const levelOf = id => LEVELS.find(l => l.id === id) || null;
 
 // ================================================================ menu
 function swatches(el, list, cur, cb, sameBtn) {
@@ -315,18 +378,31 @@ swatches($('swTrl'), COLORS, trlPaint, c => { if (c === 'same') { trlSame = true
 };
 renderSwatches(); langHooks.push(() => { const f = document.activeElement, idx = f && f.parentElement && (f.parentElement.id === 'swCar' || f.parentElement.id === 'swTrl') ? [f.parentElement.id, [...f.parentElement.children].indexOf(f)] : null; renderSwatches(); syncMenu(); if (idx) $(idx[0]).children[idx[1]].focus(); });
 $('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; store.set('xm-lang', lang); applyLang(); };
+const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const trailersFor = () => mode === 'campaign' ? levelOf(campSel).tubs.length : mode === 'mission' ? 1 : mode === 'race' ? Math.min(1, nTrl) : nTrl;
+const unlocked = id => id === 1 || !!(camp[id - 1] && camp[id - 1].stars) || !!camp[id];
+function selectLevel(id) { campSel = id; store.set('xm-camp-sel', id); }
+if (!levelOf(campSel) || !unlocked(campSel)) campSel = 1;
+$('lvls').innerHTML = LEVELS.map(l => `<button data-l="${l.id}"><b>${l.id}</b><span></span></button>`).join('');
+$('lvls').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; selectLevel(+b.dataset.l); syncMenu(); };
 function syncMenu() {
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode);
-  const forced = mode === 'mission';
-  for (const b of $('trl').children) { b.disabled = forced; b.setAttribute('aria-pressed', (forced || withTrailer) ? b.dataset.t === '1' : b.dataset.t === '0'); }
+  const cp = mode === 'campaign'; $('secVs').classList.toggle('hidden', mode !== 'vs'); $('lead').classList.toggle('hidden', !cp && mode !== 'mission');
+  for (const g of document.querySelectorAll('#secVs .trn')) for (const b of g.children) b.setAttribute('aria-pressed', +b.dataset.v === { vsOpp, vsLaps, vsSkill }[g.dataset.k]);
+  $('secCamp').classList.toggle('hidden', !cp); $('secTrl').classList.toggle('hidden', cp || mode === 'mission');
+  for (const b of $('trl').children) { const n = +b.dataset.t; b.disabled = mode === 'race' && n > 1; b.setAttribute('aria-pressed', n === trailersFor()); }
+  $('trlNote').textContent = mode === 'race' ? tr('trlRace') : '';
+  for (const b of $('lvls').children) { const id = +b.dataset.l, c = camp[id]; b.disabled = !unlocked(id); b.setAttribute('aria-pressed', id === campSel); b.lastChild.textContent = starTxt(c ? c.stars : 0); b.setAttribute('aria-label', `${id}. ${levelOf(id)[lang][0]}`); b.title = levelOf(id)[lang][0]; }
+  { const L = levelOf(campSel), box = $('lvInfo'); box.textContent = ''; const add = (t, x) => { const e = document.createElement(t); e.textContent = x; box.append(e); };
+    add('b', `${L.id}. ${L[lang][0]}`); add('span', ' ' + L[lang][1]); add('div', tr('cInfo', giftsOf(L), L.tubs.length, L.need, L.limit)); add('div', tr('cGoal', fmt(L.stars[0]), fmt(L.stars[1])) + (camp[L.id] ? ' ' + tr('best', fmt(camp[L.id].best)) + '.' : '')); }
   $('bests').textContent = [bestMission != null ? tr('bestM') + fmt(bestMission) : '', bestLap != null ? tr('bestL') + fmt(bestLap) : ''].filter(Boolean).join(' · ');
 }
 $('modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode; store.set('xm-mode', mode); syncMenu(); };
-$('trl').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; withTrailer = b.dataset.t === '1'; store.set('xm-trl', withTrailer); syncMenu(); };
-syncMenu();
+$('secVs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.parentElement.dataset.k, v = +b.dataset.v; if (k === 'vsOpp') vsOpp = v; else if (k === 'vsLaps') vsLaps = v; else vsSkill = v; store.set({ vsOpp: 'xm-vs-opp', vsLaps: 'xm-vs-laps', vsSkill: 'xm-vs-skill' }[k], v); syncMenu(); };
+$('trl').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; nTrl = +b.dataset.t; store.set('xm-trln', nTrl); syncMenu(); };
 
 // ================================================================ šum
-const SEED = 2512;
+let SEED = 2512, HILL = 40; // mění se podle světa (kampaň má pro každou úroveň vlastní mapu)
 function hash(i, j) { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) ^ SEED; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
 function vnoise(x, z) {
   const ix = Math.floor(x), iz = Math.floor(z); let fx = x - ix, fz = z - iz;
@@ -337,7 +413,7 @@ function vnoise(x, z) {
 function fbm(x, z, o) { let s = 0, a = 1, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * (vnoise(x * f + i * 17.3, z * f - i * 9.1) * 2 - 1); n += a; a *= 0.5; f *= 2.03; } return s / n; }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function raw(x, z) {
-  const h = fbm(x * 0.0035, z * 0.0035, 5) * 40 + fbm(x * 0.02, z * 0.02, 2) * 2.0;
+  const h = fbm(x * 0.0035, z * 0.0035, 5) * HILL + fbm(x * 0.02, z * 0.02, 2) * 2.0;
   const e = Math.max(Math.abs(x), Math.abs(z)) / HALF;
   return h + smooth(0.74, 0.98, e) * 75;
 }
@@ -383,7 +459,7 @@ const circCtrl = [];
 for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = 215 + 48 * Math.sin(2 * a + 0.7) + 28 * Math.cos(3 * a) + (k % 2 ? 16 : -10); circCtrl.push([Math.cos(a) * r, Math.sin(a) * r * 0.92]); }
 const CIR = makeTrack(circCtrl, true, 22);
 // trasa mise
-const MIS = makeTrack([[-112, -62], [-70, -96], [-15, -92], [22, -58], [5, -18], [-45, -8], [-88, 22], [-92, 70], [-50, 100], [5, 92], [45, 62], [88, 70], [118, 38], [110, -10]], false, 14);
+const MIS0 = makeTrack([[-112, -62], [-70, -96], [-15, -92], [22, -58], [5, -18], [-45, -8], [-88, 22], [-92, 70], [-50, 100], [5, 92], [45, 62], [88, 70], [118, 38], [110, -10]], false, 14);
 
 const ICEZ = [];
 { // okruh: vlny, skok, zamrzlé jezírko
@@ -399,7 +475,7 @@ const ICEZ = [];
   T.feat = [{ i: at(0.21), t: 'Vlny' }, { i: at(0.547), t: 'Skok' }, { i: F - 40, t: 'Led' }];
 }
 { // mise: drncání, boule, skok, náklon, led, velké boule
-  const T = MIS, N = T.N, at = u => Math.floor(u * N);
+  const T = MIS0, N = T.N, at = u => Math.floor(u * N);
   const F = at(0.69); let mn = 1e9; for (let k = -45; k <= 45; k++) mn = Math.min(mn, T.H[T.idx(F + k)]); const lvl = mn - 0.8;
   for (let i = 0; i < N; i++) {
     T.H[i] += bump(i, at(0.10), at(0.18), d => TUNE.wash * (0.5 - 0.5 * Math.cos(2 * Math.PI * d / 2.4)));
@@ -413,13 +489,40 @@ const ICEZ = [];
   ICEZ.push({ x: T.X[F], z: T.Z[F], r: 18, lvl, carve: 28 });
   T.feat = [{ i: at(0.10), t: 'Drncání' }, { i: at(0.26), t: 'Hrboly' }, { i: at(0.445), t: 'Skok' }, { i: at(0.53), t: 'Náklon' }, { i: F - 25, t: 'Led' }, { i: at(0.80), t: 'Velké hrboly' }];
 }
-const TRACKS = [CIR, MIS];
-const VILLAGE = { x: MIS.X[0] - MIS.DX[0] * 26, z: MIS.Z[0] - MIS.DZ[0] * 26 };
-const CABIN = { x: MIS.X[MIS.N - 1] + MIS.DX[MIS.N - 1] * 19, z: MIS.Z[MIS.N - 1] + MIS.DZ[MIS.N - 1] * 19 };
+const ICEZ0 = ICEZ.slice();
+// ---------------------------------------------------------------- kampaň
+function campaignTrack(L) {
+  const T = makeTrack(L.pts, false, 14), N = T.N, at = u => Math.floor(u * N), ice = []; T.feat = [];
+  for (const [k, u, v] of L.feat) if (k === 'ice') { // led první, ostatní prvky se přičítají k jeho hladině
+    const F = at(u), hw = v + 18; let mn = 1e9; for (let j = -hw - 15; j <= hw + 15; j++) mn = Math.min(mn, T.H[T.idx(F + j)]); const lvl = mn - 0.8;
+    for (let i = 0; i < N; i++) { const d = Math.abs(i - F); if (d < hw + 12) { const b = 1 - smooth(v * 0.6, hw + 12, d); T.H[i] += (lvl - 0.3 - T.H[i]) * b; } }
+    ice.push({ x: T.X[F], z: T.Z[F], r: v, lvl, carve: v + 10 }); T.feat.push({ i: F - v, t: k });
+  }
+  for (const [k, u, v, a] of L.feat) {
+    if (k === 'ice') continue; T.feat.push({ i: at(u), t: k });
+    for (let i = 0; i < N; i++) {
+      if (k === 'wash') T.H[i] += bump(i, at(u), at(v), d => a * (0.5 - 0.5 * Math.cos(2 * Math.PI * d / 2.4)));
+      if (k === 'logs') T.H[i] += bump(i, at(u), at(v), d => log(d, a, 10));
+      if (k === 'wave') T.H[i] += bump(i, at(u), at(v), d => a * Math.sin(Math.PI * d / 13) ** 2);
+      if (k === 'bank') T.B[i] += a * smooth(at(u), at(u) + 18, i) * (1 - smooth(at(v) - 18, at(v), i));
+      if (k === 'jump') { const j = i - at(u); if (j >= 0 && j < 14) T.H[i] += a * Math.pow(j / 14, 1.5); else if (j >= 14 && j < 24) T.H[i] += a * (1 - (j - 14) / 10); }
+    }
+  }
+  return { T, ice };
+}
+let MIS = MIS0, VILLAGE, CABIN, worldId = 0; const TRACKS = [];
+function defineWorld(id) {
+  const L = levelOf(id); worldId = id; TRACKS.length = 0; ICEZ.length = 0;
+  if (L) { SEED = 2512 + L.seed; HILL = L.hill; const { T, ice } = campaignTrack(L); MIS = T; TRACKS.push(T); ICEZ.push(...ice); }
+  else { SEED = 2512; HILL = 40; MIS = MIS0; TRACKS.push(CIR, MIS0); ICEZ.push(...ICEZ0); }
+  const e = MIS.N - 1;
+  VILLAGE = { x: MIS.X[0] - MIS.DX[0] * 26, z: MIS.Z[0] - MIS.DZ[0] * 26 };
+  CABIN = { x: MIS.X[e] + MIS.DX[e] * 19, z: MIS.Z[e] + MIS.DZ[e] * 19 };
+}
 
 // ================================================================ výšková mapa
 const HG = new Float32Array(GN * GN), TW = new Float32Array(GN * GN);
-for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+function fillHeights() { for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
   const x = -HALF + i * CS, z = -HALF + j * CS;
   let h = raw(x, z);
   for (const z0 of ICEZ) { const d = Math.hypot(x - z0.x, z - z0.z); if (d < z0.carve * 1.6) h = Math.min(h, z0.lvl - 2.2 + 6 * (d / z0.carve) ** 2); }
@@ -432,7 +535,8 @@ for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
     tw = Math.max(tw, 1 - smooth(HW - 1.5, HW + 2.5, d));
   }
   HG[j * GN + i] = h; TW[j * GN + i] = tw;
-}
+} }
+defineWorld(0); fillHeights();
 const NRM = new THREE.Vector3();
 function H(x, z) {
   let fx = (x + HALF) / CS, fz = (z + HALF) / CS;
@@ -454,7 +558,16 @@ function surfaceAt(x, z, y) { // 0 hluboký sníh, 1 udusaná trať, 2 led
 // ================================================================ scéna
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+const Q_MAX = Math.min(window.devicePixelRatio || 1, 1.75);
+renderer.setPixelRatio(Q_MAX);
+// automatická kvalita: když hra nestíhá, po krocích ubere rozlišení a stíny
+const quality = { lvl: 0, t: 0, n: 0, slow: 0 };
+function watchQuality(ms) {
+  if (ms > 250) return; const q = quality; q.t += ms; q.n++; if (q.t < 1500) return;
+  const avg = q.t / q.n; q.t = q.n = 0; q.slow = avg > 21 ? q.slow + 1 : 0; if (q.slow < 2 || q.lvl >= 4) return;
+  q.lvl++; q.slow = 0; renderer.setPixelRatio([Q_MAX, Math.min(Q_MAX, 1.25), Math.min(Q_MAX, 1), Math.min(Q_MAX, 0.85), Math.min(Q_MAX, 0.7)][q.lvl]); resize();
+  if (q.lvl === 1) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+}
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene();
@@ -464,25 +577,46 @@ const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1400);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color('#33507e') }, mid: { value: new THREE.Color('#8fa6c8') }, hor: { value: new THREE.Color('#f3c9a6') }, sunDir: { value: V3(0.62, 0.22, 0.4).normalize() } },
+  uniforms: { top: { value: new THREE.Color('#33507e') }, mid: { value: new THREE.Color('#8fa6c8') }, hor: { value: new THREE.Color('#f3c9a6') }, sunDir: { value: V3(0.62, 0.22, 0.4).normalize() }, glow: { value: 1 } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
-  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = mix(hor, mid, smoothstep(0.0, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.7, h)); float s = max(dot(d, sunDir), 0.0); c += vec3(1.0,0.75,0.5) * (pow(s, 600.0) * 1.5 + pow(s, 8.0) * 0.18); gl_FragColor = vec4(c, 1.0); }' }));
+  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; uniform float glow; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = mix(hor, mid, smoothstep(0.0, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.7, h)); float s = max(dot(d, sunDir), 0.0); c += glow * vec3(1.0,0.75,0.5) * (pow(s, 600.0) * 1.5 + pow(s, 8.0) * 0.18); gl_FragColor = vec4(c, 1.0); }' }));
 sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
-scene.add(new THREE.HemisphereLight('#dfe9ff', '#8a96aa', 1.15));
+const hemi = new THREE.HemisphereLight('#dfe9ff', '#8a96aa', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffdcb8', 2.4);
 const SUN = V3(0.62, 0.45, 0.4).normalize();
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
+const headlight = new THREE.SpotLight('#fff0cf', 0, 110, 0.55, 0.65, 1.2); headlight.visible = false; scene.add(headlight, headlight.target);
+const stars = (() => { const n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, y = 0.08 + Math.random() * 0.9, r = Math.sqrt(1 - Math.min(0.99, y * y)); p[i * 3] = Math.cos(a) * r * 1100; p[i * 3 + 1] = y * 1100; p[i * 3 + 2] = Math.sin(a) * r * 1100; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const s = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85, depthWrite: false })); s.frustumCulled = false; s.visible = false; sky.add(s); return s; })();
+// nálada světa: barvy oblohy, mlha, světlo, hustota sněžení
+const THEMES = {
+  base: { top: '#33507e', mid: '#8fa6c8', hor: '#f3c9a6', fog: '#c7d3e2', near: 90, far: 560, hemi: 1.15, sun: 2.4, sunC: '#ffdcb8', snow: 0.8 },
+  day: { top: '#2f6fb8', mid: '#8dbbe6', hor: '#dcecf7', fog: '#cfe0ee', near: 130, far: 650, hemi: 1.3, sun: 2.6, sunC: '#fff1dc', snow: 0.35 },
+  morning: { top: '#4a5f9a', mid: '#c9a9c4', hor: '#ffcfa8', fog: '#dcccd2', near: 80, far: 500, hemi: 1.1, sun: 2.3, sunC: '#ffc89a', snow: 0.5 },
+  storm: { top: '#8b98a8', mid: '#a9b5c2', hor: '#c3ccd5', fog: '#bcc6d0', near: 14, far: 120, hemi: 1.35, sun: 0.7, sunC: '#e6edf5', snow: 1, glow: 0 },
+  dusk: { top: '#241f4d', mid: '#7a4a7d', hor: '#ff9a62', fog: '#8d7490', near: 80, far: 480, hemi: 0.8, sun: 1.9, sunC: '#ff9f68', snow: 0.7, head: 90 },
+  night: { top: '#050a1c', mid: '#0d1836', hor: '#1d2c52', fog: '#101a34', near: 40, far: 330, hemi: 0.32, sun: 0.5, sunC: '#a9c4ff', snow: 0.6, head: 260, stars: true, glow: 0.12 }
+};
+function applyTheme(k) {
+  const t = THEMES[k], u = sky.material.uniforms; u.top.value.set(t.top); u.mid.value.set(t.mid); u.hor.value.set(t.hor); u.glow.value = t.glow == null ? 1 : t.glow;
+  FOG.set(t.fog); scene.fog.color.set(t.fog); scene.fog.near = t.near; scene.fog.far = t.far;
+  hemi.intensity = t.hemi; sun.intensity = t.sun; sun.color.set(t.sunC); headlight.visible = !!t.head; headlight.intensity = t.head || 0; stars.visible = !!t.stars;
+  snowGeo.setDrawRange(0, Math.round(SN * t.snow));
+}
 
 function noiseTex(n, lo, hi) {
   const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); const d = x.createImageData(n, n);
   for (let i = 0; i < n * n; i++) { const v = lo + (hi - lo) * (0.55 * Math.random() + 0.45 * vnoise((i % n) * 0.25, Math.floor(i / n) * 0.25)); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
   x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+// ---------------------------------------------------------------- obsah světa (při změně úrovně se celý vymění)
+const W = new THREE.Group(); scene.add(W); const worldHooks = [];
+const groundTex = noiseTex(256, 214, 255);
 // terén
-{
+function buildTerrain() {
   const pos = new Float32Array(GN * GN * 3), col = new Float32Array(GN * GN * 3), uv = new Float32Array(GN * GN * 2);
   const C = h => new THREE.Color(h);
   const snowA = C('#f6f8fb'), snowB = C('#dfe7f2'), rock = C('#7e848c'), packed = C('#d8d2c6'), rut = C('#a99d8b'), shore = C('#cfdbe6'), tmp = new THREE.Color();
@@ -502,14 +636,14 @@ function noiseTex(n, lo, hi) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: noiseTex(256, 214, 255), roughness: 0.9, metalness: 0 }));
-  m.receiveShadow = true; scene.add(m);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: groundTex, roughness: 0.9, metalness: 0 }));
+  m.receiveShadow = true; W.add(m);
 }
 // led
-for (const z0 of ICEZ) {
+function buildIce() { for (const z0 of ICEZ) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(z0.r, 64), new THREE.MeshStandardMaterial({ color: '#b9dbea', roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.88 }));
-  m.rotation.x = -Math.PI / 2; m.position.set(z0.x, z0.lvl + 0.01, z0.z); m.receiveShadow = true; scene.add(m);
-}
+  m.rotation.x = -Math.PI / 2; m.position.set(z0.x, z0.lvl + 0.01, z0.z); m.receiveShadow = true; W.add(m);
+} }
 
 // ---------------------------------------------------------------- předměty prostředí
 const obst = [], OC = 10, OG = Math.ceil(2 * HALF / OC), obins = Array.from({ length: OG * OG }, () => []);
@@ -521,7 +655,7 @@ function lightBulbs(pts, size) {
   const g = new THREE.SphereGeometry(size, 6, 4), m = new THREE.MeshBasicMaterial({ color: '#fff' });
   const im = new THREE.InstancedMesh(g, m, pts.length); const cols = ['#ff3b3b', '#ffd23f', '#3bd16f', '#4aa8ff', '#ff8ad8'];
   pts.forEach((p, k) => { im.setMatrixAt(k, M4.makeTranslation(p.x, p.y, p.z)); im.setColorAt(k, CL.set(cols[k % cols.length])); });
-  im.userData.base = pts.map((p, k) => new THREE.Color(cols[k % cols.length])); twinkle.push(im); scene.add(im); return im;
+  im.userData.base = pts.map((p, k) => new THREE.Color(cols[k % cols.length])); twinkle.push(im); W.add(im); return im;
 }
 function xmasTree(x, z, s) {
   const y = H(x, z), g = new THREE.Group();
@@ -529,7 +663,7 @@ function xmasTree(x, z, s) {
   const lm = mat('#1f5a36', { flatShading: true });
   for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry((2.8 - k * 0.6) * s, 3 * s, 9), lm); c.position.y = (2.6 + k * 1.8) * s; c.castShadow = true; g.add(c); }
   const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.55 * s), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); star.position.y = 9.9 * s; g.add(star);
-  g.position.set(x, y, z); scene.add(g);
+  g.position.set(x, y, z); W.add(g);
   const pts = []; for (let k = 0; k < 90; k++) { const t = k / 90, a = t * 40, r = (2.9 - t * 2.6) * s, hh = (1.4 + t * 7.8) * s; pts.push(V3(x + Math.cos(a) * r, y + hh, z + Math.sin(a) * r)); }
   lightBulbs(pts, 0.12 * s); addObst(x, z, 2.2 * s);
 }
@@ -544,7 +678,7 @@ function house(x, z, yaw, w, d, wallC, roofC, lit) {
   for (const sx of [-w / 4, w / 4]) { const wi = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.0), winM); wi.position.set(sx, 1.9, d / 2 + 0.02); g.add(wi); }
   const door = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), mat('#7a2a1f')); door.position.set(0, 1.0, d / 2 + 0.02); g.add(door);
   const ch = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.2, 0.8), mat('#7b5a4a')); ch.position.set(w / 4, h + 2.0, -d / 5); g.add(ch);
-  g.position.set(x, y, z); g.rotation.y = yaw; scene.add(g);
+  g.position.set(x, y, z); g.rotation.y = yaw; W.add(g);
   addObst(x, z, Math.max(w, d) * 0.55);
   return g;
 }
@@ -555,7 +689,7 @@ function snowman(x, z, yaw) {
   const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.45, 12), mat('#222')); hat.position.y = 2.85; g.add(hat);
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 16), mat('#222')); brim.position.y = 2.64; g.add(brim);
   const sc = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 6, 16), mat('#c9362f')); sc.rotation.x = Math.PI / 2; sc.position.y = 2.08; g.add(sc);
-  g.position.set(x, y, z); g.rotation.y = yaw; scene.add(g); addObst(x, z, 0.8);
+  g.position.set(x, y, z); g.rotation.y = yaw; W.add(g); addObst(x, z, 0.8);
 }
 function santa(x, z, yaw) {
   const y = H(x, z), g = new THREE.Group(), red = mat('#c8242f'), white = mat('#f4f1ea'), skin = mat('#f2c6a5'), black = mat('#1b1b1b');
@@ -569,7 +703,7 @@ function santa(x, z, yaw) {
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), white); pom.position.set(0, 3.3, -0.25); g.add(pom);
   const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.9, 8), red); arm.position.set(0.8, 2.1, 0); arm.rotation.z = -2.4; g.add(arm); g.userData.arm = arm;
   const arm2 = arm.clone(); arm2.position.x = -0.75; arm2.rotation.z = 0.5; g.add(arm2);
-  g.position.set(x, y, z); g.rotation.y = yaw; scene.add(g); addObst(x, z, 0.9); return g;
+  g.position.set(x, y, z); g.rotation.y = yaw; W.add(g); addObst(x, z, 0.9); return g;
 }
 function banner(text, w, colA, colB) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const x = c.getContext('2d');
@@ -582,13 +716,13 @@ function gate(T, i, key, colA, colB) {
   const g = new THREE.Group(), w = HW * 2 + 3, pm = mat('#2b2d31', { roughness: 0.6 });
   for (const sd of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 6.5, 8), pm); p.position.set(sd * w / 2, 3.25, 0); p.castShadow = true; g.add(p); }
   const b = banner(tr('gates')[key], w, colA, colB);
-  langHooks.push(() => { const nb = banner(tr('gates')[key], w, colA, colB); b.material.map.dispose(); b.material.map = nb.material.map; b.material.needsUpdate = true; }); b.position.y = 6.2; b.castShadow = true; g.add(b);
-  g.position.set(T.X[i], H(T.X[i], T.Z[i]) - 0.3, T.Z[i]); g.rotation.y = Math.atan2(T.DX[i], T.DZ[i]) + Math.PI; scene.add(g);
+  worldHooks.push(() => { const nb = banner(tr('gates')[key], w, colA, colB); b.material.map.dispose(); b.material.map = nb.material.map; b.material.needsUpdate = true; }); b.position.y = 6.2; b.castShadow = true; g.add(b);
+  g.position.set(T.X[i], H(T.X[i], T.Z[i]) - 0.3, T.Z[i]); g.rotation.y = Math.atan2(T.DX[i], T.DZ[i]) + Math.PI; W.add(g);
   const pts = []; for (let k = 0; k <= 30; k++) pts.push(V3(-w / 2 + w * k / 30, 6.2 - w * 160 / 1024 / 2 - 0.15, 0).applyAxisAngle(V3(0, 1, 0), g.rotation.y).add(g.position));
   lightBulbs(pts, 0.11);
 }
 // vesnice a chaloupka
-{
+function buildPlaces() {
   const vy = Math.atan2(MIS.DX[0], MIS.DZ[0]);
   const side = (P, dist, along, T, i) => V3(P.x + (-T.DZ[i]) * dist + T.DX[i] * along, 0, P.z + T.DX[i] * dist + T.DZ[i] * along);
   const v0 = side(VILLAGE, 16, -2, MIS, 0), v1 = side(VILLAGE, -17, 6, MIS, 0), v2 = side(VILLAGE, 18, 18, MIS, 0), v3 = side(VILLAGE, -18, -12, MIS, 0);
@@ -605,19 +739,26 @@ function gate(T, i, key, colA, colB) {
   const sp = side(CABIN, 7, -10, MIS, e); scene.userData.santa = santa(sp.x, sp.z, cy + Math.PI);
   const s2 = side(CABIN, 12, 2, MIS, e); snowman(s2.x, s2.z, cy + Math.PI);
   gate(MIS, MIS.N - 12, 'cabin', '#d62839', '#7a1f2b');
-  const lt = new THREE.PointLight('#ffb35c', 60, 40, 1.6); lt.position.set(CABIN.x, H(CABIN.x, CABIN.z) + 4, CABIN.z); scene.add(lt);
-  gate(CIR, 0, 'circuit', '#1d1d1d', '#d62839');
-  [[CIR, 300, 14], [CIR, 900, -14], [MIS, 200, 12], [MIS, 520, -13]].forEach(([T, i, d]) => snowman(T.X[i] - T.DZ[i] * d, T.Z[i] + T.DX[i] * d, Math.random() * 6));
+  const lt = new THREE.PointLight('#ffb35c', 60, 40, 1.6); lt.position.set(CABIN.x, H(CABIN.x, CABIN.z) + 4, CABIN.z); W.add(lt);
+  if (!worldId) gate(CIR, 0, 'circuit', '#1d1d1d', '#d62839');
+  (worldId ? [[MIS, Math.floor(MIS.N * 0.3), 13], [MIS, Math.floor(MIS.N * 0.66), -13]] : [[CIR, 300, 14], [CIR, 900, -14], [MIS, 200, 12], [MIS, 520, -13]]).forEach(([T, i, d]) => snowman(T.X[i] - T.DZ[i] * d, T.Z[i] + T.DX[i] * d, Math.random() * 6));
 }
 // stromy a kameny
-{
+let treeSh = null;
+function updTreeShadows(px, pz) {
+  if (!treeSh || Math.hypot(px - treeSh.x, pz - treeSh.z) < 6) return; treeSh.x = px; treeSh.z = pz; let c = 0;
+  for (const [x, h, z, s, r] of treeSh.trees) { if ((x - px) ** 2 + (z - pz) ** 2 > 4600) continue; Q4.setFromAxisAngle(_yAx, r * 6.28); M4.compose(P4.set(x, h - 0.2, z), Q4, S4.set(s, s, s)); for (const m of treeSh.meshes) m.setMatrixAt(c, M4); c++; }
+  for (const m of treeSh.meshes) { m.count = c; m.instanceMatrix.needsUpdate = true; }
+}
+const _yAx = new THREE.Vector3(0, 1, 0);
+function buildNature(density) {
   let rs = 11; const rnd = () => (rs = (Math.imul(rs, 1103515245) + 12345) >>> 0) / 4294967296;
   const trees = [], rocks = [];
-  const free = (x, z, m) => { for (const T of TRACKS) if (nearestOn(T, x, z)[1] < HW + m) return false; for (const P of [VILLAGE, CABIN]) if (Math.hypot(x - P.x, z - P.z) < 38) return false; for (const z0 of ICEZ) if (Math.hypot(x - z0.x, z - z0.z) < z0.r + 4) return false; return Math.hypot(x - CIR.X[0], z - CIR.Z[0]) > 30; };
-  for (let t = 0; t < 12000 && trees.length < 1300; t++) {
+  const free = (x, z, m) => { for (const T of TRACKS) if (nearestOn(T, x, z)[1] < HW + m) return false; for (const P of [VILLAGE, CABIN]) if (Math.hypot(x - P.x, z - P.z) < 38) return false; for (const z0 of ICEZ) if (Math.hypot(x - z0.x, z - z0.z) < z0.r + 4) return false; return worldId > 0 || Math.hypot(x - CIR.X[0], z - CIR.Z[0]) > 30; };
+  for (let t = 0; t < 12000 && trees.length < 1300 * Math.min(1, density); t++) {
     const x = (rnd() * 2 - 1) * (HALF - 20), z = (rnd() * 2 - 1) * (HALF - 20);
     const h = H(x, z); if (NRM.y < 0.93 * NRM.length() || h > 56 || !free(x, z, 8)) continue;
-    if (rnd() > vnoise(x * 0.012, z * 0.012) * 1.45 - 0.2) continue;
+    if (rnd() > vnoise(x * 0.012, z * 0.012) * 1.45 * density - 0.2) continue;
     trees.push([x, h, z, 0.75 + rnd() * 0.7, rnd()]);
   }
   for (let t = 0; t < 3000 && rocks.length < 160; t++) { const x = (rnd() * 2 - 1) * (HALF - 20), z = (rnd() * 2 - 1) * (HALF - 20); if (!free(x, z, 4)) continue; rocks.push([x, H(x, z), z, 0.5 + rnd() * 1.4, rnd()]); }
@@ -637,7 +778,10 @@ function gate(T, i, key, colA, colB) {
     trunk.setMatrixAt(k, M4); for (const m of leaves) { m.setMatrixAt(k, M4); m.setColorAt(k, CL.setHSL(0.38 + r * 0.06, 0.35, 0.16 + r * 0.07)); } for (const m of snows) m.setMatrixAt(k, M4);
     addObst(x, z, 0.45 * s);
   });
-  for (const m of [trunk, ...leaves, ...snows]) { m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+  for (const m of [trunk, ...leaves, ...snows]) { m.receiveShadow = true; W.add(m); }
+  // stín vrhají jen stromy v okolí auta: pomocné neviditelné instance, které se průběžně přeskládají
+  const shM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  treeSh = { trees, meshes: [trunkG, lA, lB, lC].map(g => { const m = new THREE.InstancedMesh(g, shM, Math.max(1, n)); m.castShadow = true; m.frustumCulled = false; m.count = 0; W.add(m); return m; }), x: 1e9, z: 1e9 };
   const rock = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), mat('#7d8288', { flatShading: true, roughness: 0.95 }), rocks.length);
   const rcap = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), snowM, rocks.length);
   rocks.forEach(([x, h, z, s, r], k) => {
@@ -645,14 +789,22 @@ function gate(T, i, key, colA, colB) {
     M4.compose(P4.set(x, h + s * 0.45, z), Q4, S4.set(s * 1.05, s * 0.45, s * 0.8)); rcap.setMatrixAt(k, M4);
     addObst(x, z, s * 1.05);
   });
-  rock.castShadow = rock.receiveShadow = true; scene.add(rock, rcap);
+  rock.castShadow = rock.receiveShadow = true; W.add(rock, rcap);
   // tyče
   const posts = []; for (const T of TRACKS) for (let i = 0; i < T.N; i += 22) for (const sd of [-1, 1]) { const x = T.X[i] - T.DZ[i] * sd * (HW + 2.2), z = T.Z[i] + T.DX[i] * sd * (HW + 2.2); posts.push([x, H(x, z), z, (i / 22) % 2]); }
   const postG = new THREE.CylinderGeometry(0.09, 0.09, 1.6, 6); postG.translate(0, 0.8, 0);
   const post = new THREE.InstancedMesh(postG, mat('#fff', { roughness: 0.5 }), posts.length);
   posts.forEach(([x, h, z, a], k) => { post.setMatrixAt(k, M4.makeTranslation(x, h, z)); post.setColorAt(k, CL.set(a ? '#d62839' : '#f4f1ea')); });
-  post.castShadow = true; scene.add(post);
+  post.castShadow = true; W.add(post);
 }
+langHooks.push(() => { for (const h of worldHooks) h(); });
+function clearWorld() {
+  const keep = new Set([groundTex]);
+  W.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map && !keep.has(o.material.map)) o.material.map.dispose(); o.material.dispose(); } });
+  W.clear(); worldHooks.length = 0; twinkle.length = 0; obst.length = 0; for (const b of obins) b.length = 0; scene.userData.santa = null;
+}
+function buildScenery() { const L = levelOf(worldId); buildTerrain(); buildIce(); buildPlaces(); buildNature(L ? L.trees : 1); }
+buildScenery();
 const beacon = new THREE.Mesh(new THREE.CylinderGeometry(HW + 1, HW + 1, 60, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }));
 scene.add(beacon);
 
@@ -662,14 +814,19 @@ for (let i = 0; i < SN; i++) { snowPos[i * 3] = (Math.random() - 0.5) * SB; snow
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
 const snowPts = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.13, transparent: true, opacity: 0.85, depthWrite: false }));
 snowPts.frustumCulled = false; scene.add(snowPts);
+applyTheme('base');
+function loadWorld(id) { // přepne mapu: výšky, scéna, nálada, minimapa i zem pro fyziku dárků
+  if (id === worldId) return; clearGifts(); clearWorld(); defineWorld(id); fillHeights(); buildScenery();
+  applyTheme(id ? levelOf(id).theme : 'base'); buildGround(); drawMapBase(); camInit = false;
+}
 
 // ================================================================ modely
 const PAL = ['#c9362f', '#232326', '#8c8f94', '#eeeeea', '#fa6b10', '#c81e1a', '#4a4c52', '#5b4079'];
 async function decodeModels() {
   const bin = Uint8Array.from(atob(window.MODELS_B64), c => c.charCodeAt(0));
   const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
-  const lenA = new DataView(buf).getUint32(0, true);
-  return [decodeOne(buf, 4), decodeOne(buf, 4 + lenA)];
+  const h = new DataView(buf), lenA = h.getUint32(0, true), lenB = h.getUint32(4, true);
+  return [decodeOne(buf, 8), decodeOne(buf, 8 + lenA), decodeOne(buf, 8 + lenA + lenB)]; // auto, vozík, tažné zařízení
 }
 function decodeOne(buf, base) {
   const dv = new DataView(buf, base);
@@ -695,6 +852,19 @@ function decodeOne(buf, base) {
   return { parts, hubs };
 }
 const paintGeos = [];
+// hladké normály: plochy se sklonem do ~38° se vyhladí, ostré hrany zůstanou (málo polygonů pak nevypadá hranatě)
+function creaseNormals(g) {
+  const p = g.attributes.position.array, n = p.length / 9, fn = new Float32Array(n * 3), out = new Float32Array(p.length), map = new Map(), C = 0.79;
+  for (let t = 0; t < n; t++) { const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2]; fn[t * 3] = ay * bz - az * by; fn[t * 3 + 1] = az * bx - ax * bz; fn[t * 3 + 2] = ax * by - ay * bx; }
+  const key = i => Math.round(p[i] * 5000) + ',' + Math.round(p[i + 1] * 5000) + ',' + Math.round(p[i + 2] * 5000), ks = [];
+  for (let v = 0; v < n * 3; v++) { const k = key(v * 3); let a = map.get(k); if (!a) map.set(k, a = []); a.push(((v / 3) | 0) * 3); ks.push(a); }
+  for (let v = 0; v < n * 3; v++) {
+    const t = ((v / 3) | 0) * 3, l = Math.hypot(fn[t], fn[t + 1], fn[t + 2]) || 1; let x = 0, y = 0, z = 0;
+    for (const q of ks[v]) { const m = Math.hypot(fn[q], fn[q + 1], fn[q + 2]); if (m && (fn[t] * fn[q] + fn[t + 1] * fn[q + 1] + fn[t + 2] * fn[q + 2]) > C * l * m) { x += fn[q]; y += fn[q + 1]; z += fn[q + 2]; } }
+    const m = Math.hypot(x, y, z) || 1; out[v * 3] = x / m; out[v * 3 + 1] = y / m; out[v * 3 + 2] = z / m;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+}
 function buildGeo(part, origin) {
   const n = part.pos.length / 3, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tc = new THREE.Color(), paint = [];
   for (let v = 0; v < n; v++) {
@@ -702,7 +872,7 @@ function buildGeo(part, origin) {
     const c = part.cl[(v / 3) | 0]; tc.set(PAL[c]); col[v * 3] = tc.r; col[v * 3 + 1] = tc.g; col[v * 3 + 2] = tc.b;
     if (v % 3 === 0 && (c === 0 || c === 7)) paint.push(v | (c === 7 ? 1 << 30 : 0));
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); creaseNormals(g);
   if (paint.length) paintGeos.push({ g, paint });
   return g;
 }
@@ -718,15 +888,17 @@ function applyPaint() {
 // ================================================================ fyzika
 const G = 9.81, DT = 1 / 240;
 function makeBody(m, w, h, l) { return { prevPos: V3(0, 0, 0), prevQ: new THREE.Quaternion(), m, I: V3(m / 12 * (h * h + l * l), m / 12 * (w * w + l * l), m / 12 * (w * w + h * h)), pos: V3(0, 0, 0), vel: V3(0, 0, 0), q: new THREE.Quaternion(), w: V3(0, 0, 0), F: V3(0, 0, 0), T: V3(0, 0, 0), up: V3(0, 1, 0), fw: V3(0, 0, 1), wheels: [], pts: [] }; }
-const car = makeBody(1850, 1.75, 1.6, 4.8), trl = makeBody(420, 1.7, 1.0, 3.0);
-car.sus = { top: 0.30, drop: 0.16, K: 31000, D: 5200 }; trl.sus = { top: 0.22, drop: 0.14, K: 19000, D: 2900 };
+const car = makeBody(1850, 1.75, 1.6, 4.8), trls = [0, 1, 2].map(() => makeBody(420, 1.7, 1.0, 3.0)), trl = trls[0];
+const MAXT = trls.length; let train = []; // train = právě zapřažené vozíky v pořadí za autem
+car.sus = { top: 0.30, drop: 0.16, K: 31000, D: 5200 }; for (const t of trls) t.sus = { top: 0.22, drop: 0.14, K: 19000, D: 2900 };
 const WR = 14.7 * S;
 car.pts = [[0.78, -0.12, 2.2], [-0.78, -0.12, 2.2], [0.78, -0.12, -2.7], [-0.78, -0.12, -2.7], [0.75, 1.05, 0.7], [-0.75, 1.05, 0.7], [0.75, 1.05, -2.6], [-0.75, 1.05, -2.6], [0, 1.08, -1]].map(a => V3(...a));
-trl.pts = [[0.8, -0.15, 0.75], [-0.8, -0.15, 0.75], [0.8, -0.15, -1.39], [-0.8, -0.15, -1.39], [0.8, 0.36, 0.75], [-0.8, 0.36, 0.75], [0.8, 0.36, -1.39], [-0.8, 0.36, -1.39]].map(a => V3(...a));
+const trlPts = [[0.8, -0.15, 0.75], [-0.8, -0.15, 0.75], [0.8, -0.15, -1.39], [-0.8, -0.15, -1.39], [0.8, 0.36, 0.75], [-0.8, 0.36, 0.75], [0.8, 0.36, -1.39], [-0.8, 0.36, -1.39]].map(a => V3(...a)); for (const t of trls) t.pts = trlPts;
 const hitchC = HITCH.clone().sub(COM_C).multiplyScalar(S), hitchT = HITCH.clone().sub(COM_T).multiplyScalar(S);
+const REAR = V3(0, 3.7, -263), hitchR = REAR.clone().sub(COM_T).multiplyScalar(S); // tažné na zádi vozíku pro další vozík
 // korby: lokální souřadnice vůči těžišti (m)
 const BED = { body: car, floor: (13.2 - 10) * S, xw: 25.5 * S, z0: (-136 + 50) * S, z1: (-100.5 + 50) * S, side: (24.4 - 10) * S, back: (23.6 - 10) * S, front: (49 - 10) * S };
-const TUB = { body: trl, floor: (7.9 - 8) * S, xw: 27.3 * S, z0: (-252.6 + 214) * S, z1: (-179.6 + 214) * S, side: (20.3 - 8) * S, back: (20.3 - 8) * S, front: (20.3 - 8) * S };
+const TUBS = trls.map(body => ({ body, floor: (7.9 - 8) * S, xw: 27.3 * S, z0: (-252.6 + 205) * S, z1: (-179.6 + 205) * S, side: (20.3 - 8) * S, back: (20.3 - 8) * S, front: (20.3 - 8) * S }));
 
 const _a = V3(0,0,0), _p = V3(0,0,0), _vp = V3(0,0,0), _r = V3(0,0,0), _f = V3(0,0,0), _s = V3(0,0,0), _t = V3(0,0,0), _n = V3(0,0,0), _u = V3(0,0,0), _tq = V3(0,0,0), _qi = new THREE.Quaternion(), _dq = new THREE.Quaternion();
 const input = { up: 0, down: 0, left: 0, right: 0, hand: 0 };
@@ -801,8 +973,8 @@ function integratePos(b, dt) {
 }
 // kloub tažného zařízení (impulzy)
 const _ra = V3(0,0,0), _rb = V3(0,0,0), _K = new THREE.Matrix3(), _e = V3(0,0,0), _c1 = V3(0,0,0), _c2 = V3(0,0,0), _P = V3(0,0,0), _err = V3(0,0,0);
-function solveHitch(dt) {
-  _ra.copy(hitchC).applyQuaternion(car.q); _rb.copy(hitchT).applyQuaternion(trl.q);
+function solveHitch(dt, car, trl, hA) { // car = tahač: auto, nebo vozík vpředu
+  _ra.copy(hA).applyQuaternion(car.q); _rb.copy(hitchT).applyQuaternion(trl.q);
   _err.copy(trl.pos).add(_rb).sub(car.pos).sub(_ra);
   const cols = [];
   for (let k = 0; k < 3; k++) {
@@ -819,7 +991,7 @@ function solveHitch(dt) {
   car.vel.addScaledVector(_P, -1 / car.m); car.w.sub(invI(car, _c1.crossVectors(_ra, _P), _c2));
 }
 const _ax = V3(0,0,0), _qr = new THREE.Quaternion(), _fv = V3(0,0,0);
-function tiltLimit() { // oj nedovolí velký náklon / klopení vůči autu
+function tiltLimit(car, trl) { // oj nedovolí velký náklon / klopení vůči autu
   _qr.copy(car.q).invert().multiply(trl.q);
   const lims = [[V3(1, 0, 0), () => Math.asin(Math.max(-1, Math.min(1, -_fv.set(0, 0, 1).applyQuaternion(_qr).y))), 0.42], [V3(0, 0, 1), () => Math.asin(Math.max(-1, Math.min(1, _fv.set(1, 0, 0).applyQuaternion(_qr).y))), 0.38]];
   for (const [axL, ang, lim] of lims) {
@@ -830,7 +1002,7 @@ function tiltLimit() { // oj nedovolí velký náklon / klopení vůči autu
     trl.T.addScaledVector(_ax, tq); car.T.addScaledVector(_ax, -tq);
   }
 }
-function yawLimit() {
+function yawLimit(car, trl) {
   const a = Math.atan2(car.fw.x, car.fw.z), b = Math.atan2(trl.fw.x, trl.fw.z);
   let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
   const wr = trl.w.y - car.w.y; trl.T.y -= 1800 * wr; car.T.y += 1800 * wr;
@@ -838,7 +1010,7 @@ function yawLimit() {
   const tq = 60000 * ex * Math.sign(d);
   trl.T.y -= tq; car.T.y += tq * 0.5;
 }
-function obstacles(b, zs) {
+function obstacles(b, zs, loud) {
   const cx = Math.floor((b.pos.x + HALF) / OC), cz = Math.floor((b.pos.z + HALF) / OC);
   for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) {
     const X = cx + a, Z = cz + c; if (X < 0 || Z < 0 || X >= OG || Z >= OG) continue;
@@ -849,31 +1021,42 @@ function obstacles(b, zs) {
         const nx = dx / d, nz = dz / d, pen = rr - d;
         b.pos.x += nx * pen; b.pos.z += nz * pen;
         const vn = b.vel.x * nx + b.vel.z * nz;
-        if (vn < 0) { b.vel.x -= nx * vn * 1.35; b.vel.z -= nz * vn * 1.35; b.w.multiplyScalar(0.85); if (-vn > 4) thud(-vn); }
+        if (vn < 0) { b.vel.x -= nx * vn * 1.35; b.vel.z -= nz * vn * 1.35; b.w.multiplyScalar(0.85); if (loud && -vn > 4) thud(-vn); }
       }
     }
   }
 }
+// jeden krok fyziky vozidla v = { car, train, inp, steer, speedF, load, stop, lock }; stejný pro hráče i soupeře
+const ME = { car, train: [], inp: input, steer: 0, speedF: 0, load: 0, stop: false, lock: false, me: true };
+let rivals = [];
 function step(dt) {
-  prep(car); if (trailerOn) prep(trl);
-  const vF = car.vel.dot(car.fw); speedF = vF;
+  ME.train = train; ME.steer = steer; ME.stop = ended; ME.lock = throttleLock;
+  drive(ME, dt); steer = ME.steer; speedF = ME.speedF; engineLoad = ME.load;
+  if (rivals.length) { for (const v of rivals) { v.lock = countdown > 0; if (--v.think <= 0) { v.think = 8; aiThink(v, dt * 8); } drive(v, dt); } collideVehicles(); }
+  if (gifts.length) stepGifts(dt);
+}
+function drive(v, dt) {
+  const { car, train, inp: input } = v;
+  prep(car); for (const t of train) prep(t);
+  const vF = car.vel.dot(car.fw); v.speedF = vF;
   let thr = 0, brk = 0;
-  if (ended) brk = 1;
-  if (!throttleLock) {
+  if (v.stop) brk = 1;
+  if (!v.lock) {
     if (input.up) { if (vF < -1) brk = 1; else thr = input.up; }
     if (input.down) { if (vF > 1) brk = Math.max(brk, input.down); else thr = -0.6 * input.down; }
   }
   const sp = car.vel.length();
   const target = (input.left - input.right) * 0.58 / (1 + sp / 16);
-  steer += (target - steer) * Math.min(1, dt * 7);
-  engineLoad = Math.abs(thr);
-  const vCap = trailerOn ? 24 : 60;
+  const steer = v.steer += (target - v.steer) * Math.min(1, dt * 7);
+  v.load = Math.abs(thr);
+  const vCap = [60, 24, 22, 20][train.length];
   const eng = thr === 0 ? 0 : thr * Math.min(13500, 185000 / Math.max(Math.abs(vF), 1)) * (thr < 0 && vF < -8 ? 0 : 1) * (vF > vCap ? 0 : 1 - smooth(vCap - 4, vCap, vF) * 0.8);
   const hold = !thr && !brk && sp < 0.6;
   for (const wh of car.wheels) { wh.hold = hold; wheelForce(car, wh, eng / 4, brk, wh.rear && input.hand, wh.front ? steer : 0); }
   bodyContacts(car);
   car.F.addScaledVector(car.vel, -1.5 * sp);
-  if (trailerOn) {
+  for (let k = 0; k < train.length; k++) {
+    const trl = train[k], lead = k ? train[k - 1] : car;
     for (const wh of trl.wheels) { wh.hold = hold; wheelForce(trl, wh, 0, brk * 0.6, false, 0); }
     bodyContacts(trl); trl.F.addScaledVector(trl.vel, -0.6 * trl.vel.length());
     // stabilizace vozíku: příčný stabilizátor + jemná pomoc proti převrácení
@@ -882,16 +1065,40 @@ function step(dt) {
       _a.copy(B.hub).applyQuaternion(trl.q).add(trl.pos); applyF(trl, _t.copy(trl.up).multiplyScalar(-f), _a); } }
     trl.T.add(_t.set(-trl.up.z, 0, trl.up.x).multiplyScalar(7000));
     _t.copy(trl.fw).multiplyScalar(-900 * trl.w.dot(trl.fw)); trl.T.add(_t);
-    yawLimit(); tiltLimit();
+    yawLimit(lead, trl); tiltLimit(lead, trl);
   }
   const nc = car.wheels.some(w => w.contact);
   integrateVel(car, dt, nc ? 0.6 : 0.9);
-  if (trailerOn) { integrateVel(trl, dt, 1.6); solveHitch(dt); solveHitch(dt); }
-  car.prevPos.copy(car.pos); car.prevQ.copy(car.q); trl.prevPos.copy(trl.pos); trl.prevQ.copy(trl.q);
-  integratePos(car, dt); if (trailerOn) integratePos(trl, dt);
-  obstacles(car, [1.6, -0.4, -2.3]); if (trailerOn) obstacles(trl, [0.5, -1.1]);
-  const lim = HALF - 6; for (const b of trailerOn ? [car, trl] : [car]) { b.pos.x = Math.max(-lim, Math.min(lim, b.pos.x)); b.pos.z = Math.max(-lim, Math.min(lim, b.pos.z)); }
-  if (gifts.length) stepGifts(dt);
+  for (const t of train) integrateVel(t, dt, 1.6);
+  for (let it = train.length > 1 ? 5 : 2; it > 0 && train.length; it--) for (let k = 0; k < train.length; k++) solveHitch(dt, k ? train[k - 1] : car, train[k], k ? hitchR : hitchC);
+  car.prevPos.copy(car.pos); car.prevQ.copy(car.q); for (const t of train) { t.prevPos.copy(t.pos); t.prevQ.copy(t.q); }
+  integratePos(car, dt); for (const t of train) integratePos(t, dt);
+  obstacles(car, [1.6, -0.4, -2.3], v.me); for (const t of train) obstacles(t, [0.5, -1.1], v.me);
+  const lim = HALF - 6; for (const b of [car, ...train]) { b.pos.x = Math.max(-lim, Math.min(lim, b.pos.x)); b.pos.z = Math.max(-lim, Math.min(lim, b.pos.z)); }
+}
+
+// srážky vozidel mezi sebou: každé těleso jako řada kruhů, náraz se dělí podle hmotnosti
+const CZ = [1.5, -0.4, -2.2], TZ = [0.2, -0.9], CR = 0.95; let thudT = 0;
+function collideVehicles() {
+  const all = [ME, ...rivals]; thudT -= DT;
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const A = all[i], B = all[j]; if ((A.car.pos.x - B.car.pos.x) ** 2 + (A.car.pos.z - B.car.pos.z) ** 2 > 900) continue;
+    for (const a of [A.car, ...A.train]) for (const b of [B.car, ...B.train]) {
+      if ((a.pos.x - b.pos.x) ** 2 + (a.pos.z - b.pos.z) ** 2 > 40 || Math.abs(a.pos.y - b.pos.y) > 1.7) continue;
+      for (const za of a === A.car ? CZ : TZ) for (const zb of b === B.car ? CZ : TZ) {
+        const ax = a.fw.x * za, az = a.fw.z * za, bx = b.fw.x * zb, bz = b.fw.z * zb;
+        const dx = a.pos.x + ax - b.pos.x - bx, dz = a.pos.z + az - b.pos.z - bz, d = Math.hypot(dx, dz); if (d >= CR * 2 || d < 1e-4) continue;
+        const nx = dx / d, nz = dz / d, pen = Math.min(0.05, CR * 2 - d), ia = 1 / a.m, ib = 1 / b.m, it = ia + ib;
+        a.pos.x += nx * pen * ia / it; a.pos.z += nz * pen * ia / it; b.pos.x -= nx * pen * ib / it; b.pos.z -= nz * pen * ib / it;
+        // rychlost v místě dotyku včetně otáčení
+        const vn = (a.vel.x + a.w.y * az - b.vel.x - b.w.y * bz) * nx + (a.vel.z - a.w.y * ax - b.vel.z + b.w.y * bx) * nz; if (vn >= 0) continue;
+        const ra = az * nx - ax * nz, rb = bz * nx - bx * nz, J = -1.15 * vn / (it + ra * ra / a.I.y + rb * rb / b.I.y);
+        a.vel.x += nx * J * ia; a.vel.z += nz * J * ia; b.vel.x -= nx * J * ib; b.vel.z -= nz * J * ib;
+        a.w.y += ra * J / a.I.y; b.w.y -= rb * J / b.I.y;
+        if (A.me && vn < -1.5 && thudT <= 0) { thud(-vn * 1.5); thudT = 0.25; }
+      }
+    }
+  }
 }
 
 // ================================================================ dárky
@@ -911,18 +1118,26 @@ const LOAD = [
   ['tub', -0.34, 0.33, 0.5, 0.52, 0.5, 0], ['tub', 0.34, 0.33, 0.48, 0.46, 0.5, 0], ['tub', -0.34, -0.3, 0.5, 0.58, 0.48, 0],
   ['tub', 0.34, -0.3, 0.5, 0.5, 0.5, 0], ['tub', -0.34, -0.93, 0.46, 0.48, 0.5, 0], ['tub', 0.34, -0.93, 0.5, 0.44, 0.46, 0]
 ];
+// náklad pro kampaň: korba a každý vozík zvlášť, 'tub', 'tub1', 'tub2'
+const TUBN = ['tub', 'tub1', 'tub2'], BIG = [['bed', 0, -1.9, 0.8, 1.0, 0.74, 0], ['tub', 0, 0.2, 0.92, 1.05, 0.8, 0], ['tub', 0, -0.78, 0.84, 0.95, 0.8, 0], ['tub1', 0, 0.2, 0.86, 0.98, 0.8, 0], ['tub1', 0, -0.78, 0.94, 1.05, 0.82, 0]];
+function loadFor(L) {
+  if (!L) return LOAD; if (L.big) return BIG;
+  const beds = LOAD.filter(d => d[0] === 'bed').slice(0, L.bed), tubs = LOAD.filter(d => d[0] === 'tub'), out = [...beds];
+  L.tubs.forEach((n, k) => { for (let i = 0; i < n; i++) { const d = tubs[i].slice(); d[0] = TUBN[k]; if (n === 5 && i === 4) d[1] = 0; out.push(d); } });
+  return out;
+}
 // Fyzika dárků: knihovna cannon-es (kvádry s plnými srážkami, řešič kontaktů). Korby jsou kinematická tělesa,
 // která každý krok kopírují pohyb auta a vozíku; terén je výšková mapa.
-let CANNON = null, world = null, bedK = null, tubK = null, groundB = null, iceBs = [], giftMat = null;
+let CANNON = null, world = null, bedK = null, tubKs = [], groundBs = [], giftMat = null, gndMat = null;
+const box = (b, hx, hy, hz, x, y, z) => b.addShape(new CANNON.Box(new CANNON.Vec3(hx, hy, hz)), new CANNON.Vec3(x, y, z));
 function initGiftPhysics() {
   world = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) });
   world.broadphase = new CANNON.SAPBroadphase(world);
   world.solver.iterations = 14; world.solver.tolerance = 1e-4;
   world.allowSleep = true;
-  giftMat = new CANNON.Material('gift'); const bedMat = new CANNON.Material('bed'), gndMat = new CANNON.Material('ground');
+  giftMat = new CANNON.Material('gift'); const bedMat = new CANNON.Material('bed'); gndMat = new CANNON.Material('ground');
   const cm = (a, b, f, r) => world.addContactMaterial(new CANNON.ContactMaterial(a, b, { friction: f, restitution: r, contactEquationStiffness: 4e7, contactEquationRelaxation: 3, frictionEquationStiffness: 4e7, frictionEquationRelaxation: 3 }));
   cm(giftMat, giftMat, TUNE.giftGiftMu, 0.02); cm(giftMat, bedMat, TUNE.giftMu, 0.02); cm(giftMat, gndMat, 0.55, 0.12);
-  const box = (b, hx, hy, hz, x, y, z) => b.addShape(new CANNON.Box(new CANNON.Vec3(hx, hy, hz)), new CANNON.Vec3(x, y, z));
   const container = C => {
     const b = new CANNON.Body({ type: CANNON.Body.KINEMATIC, material: bedMat }), T = 0.12, zc = (C.z0 + C.z1) / 2, hz = (C.z1 - C.z0) / 2;
     box(b, C.xw + T, 0.1, hz + T, 0, C.floor - 0.1, zc);
@@ -931,13 +1146,16 @@ function initGiftPhysics() {
     box(b, C.xw + T, (C.front - C.floor) / 2 + 0.05, T / 2, 0, (C.front + C.floor) / 2 - 0.05, C.z1 + T / 2);
     b.allowSleep = false; return b;
   };
-  bedK = container(BED); tubK = container(TUB); world.addBody(bedK);
+  bedK = container(BED); tubKs = TUBS.map(container); world.addBody(bedK); buildGround();
+}
+function buildGround() {
+  for (const b of groundBs) world.removeBody(b); groundBs = [];
   const data = []; for (let i = 0; i < GN; i++) { const col = []; for (let j = 0; j < GN; j++) col.push(HG[(GN - 1 - j) * GN + i]); data.push(col); }
-  groundB = new CANNON.Body({ mass: 0, material: gndMat }); groundB.addShape(new CANNON.Heightfield(data, { elementSize: CS }));
-  groundB.position.set(-HALF, 0, HALF); groundB.quaternion.setFromEuler(-Math.PI / 2, 0, 0); world.addBody(groundB);
-  for (const z0 of ICEZ) { const b = new CANNON.Body({ mass: 0, material: gndMat }); box(b, z0.r * 0.75, 0.3, z0.r * 0.75, 0, -0.3, 0); b.position.set(z0.x, z0.lvl, z0.z); world.addBody(b); iceBs.push(b); }
+  const groundB = new CANNON.Body({ mass: 0, material: gndMat }); groundB.addShape(new CANNON.Heightfield(data, { elementSize: CS }));
+  groundB.position.set(-HALF, 0, HALF); groundB.quaternion.setFromEuler(-Math.PI / 2, 0, 0); world.addBody(groundB); groundBs.push(groundB);
+  for (const z0 of ICEZ) { const b = new CANNON.Body({ mass: 0, material: gndMat }); box(b, z0.r * 0.75, 0.3, z0.r * 0.75, 0, -0.3, 0); b.position.set(z0.x, z0.lvl, z0.z); world.addBody(b); groundBs.push(b); }
   const onGround = e => { const g = e.body.userData && e.body.userData.gift; if (g && !g.lost) loseGift(g); };
-  groundB.addEventListener('collide', onGround); for (const b of iceBs) b.addEventListener('collide', onGround);
+  for (const b of groundBs) b.addEventListener('collide', onGround);
 }
 function syncKinematic(K, b) { // stav na začátku kroku + rychlost => na konci kroku je korba tam, kde vozidlo
   K.position.set(b.prevPos.x, b.prevPos.y, b.prevPos.z); K.quaternion.set(b.prevQ.x, b.prevQ.y, b.prevQ.z, b.prevQ.w);
@@ -957,13 +1175,13 @@ function makeGift(k, def) {
   body.userData = { gift: g }; world.addBody(body);
   return g;
 }
-function containerOf(c) { return c === 'bed' ? BED : TUB; }
+function containerOf(c) { return c === 'bed' ? BED : TUBS[TUBN.indexOf(c)]; }
 function clearGifts() { for (const g of gifts) { scene.remove(g.grp); if (world) world.removeBody(g.body); } gifts.length = 0; }
 function giftToBody(g) { const b = g.body; b.position.set(g.pos.x, g.pos.y, g.pos.z); b.quaternion.set(g.q.x, g.q.y, g.q.z, g.q.w); b.velocity.set(g.vel.x, g.vel.y, g.vel.z); b.angularVelocity.set(g.w.x, g.w.y, g.w.z); b.wakeUp(); }
 function bodyToGift(g) { const b = g.body; g.pos.set(b.position.x, b.position.y, b.position.z); g.q.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w); g.vel.set(b.velocity.x, b.velocity.y, b.velocity.z); g.w.set(b.angularVelocity.x, b.angularVelocity.y, b.angularVelocity.z); }
 function placeGifts() {
   clearGifts();
-  LOAD.forEach((def, k) => {
+  loadFor(lvl).forEach((def, k) => {
     const g = makeGift(k, def), C = containerOf(def[0]), b = C.body;
     const base = C.floor + def[4] / 2 + 0.005 + (def[6] ? 0.51 : 0);
     g.pos.set(def[1], base, def[2]).applyQuaternion(b.q).add(b.pos); g.q.copy(b.q); g.vel.copy(b.vel);
@@ -972,12 +1190,12 @@ function placeGifts() {
   lostCount = 0;
 }
 const _gl = V3(0,0,0), _bq = new THREE.Quaternion();
-let physTrl = false;
+let physTrl = 0;
 function stepGifts(dt) {
-  if (physTrl !== trailerOn) { if (trailerOn) world.addBody(tubK); else world.removeBody(tubK); physTrl = trailerOn; }
-  syncKinematic(bedK, car); if (trailerOn) syncKinematic(tubK, trl);
+  while (physTrl < train.length) world.addBody(tubKs[physTrl++]); while (physTrl > train.length) world.removeBody(tubKs[--physTrl]);
+  syncKinematic(bedK, car); train.forEach((t, k) => syncKinematic(tubKs[k], t));
   world.step(dt);
-  const conts = trailerOn ? [BED, TUB] : [BED];
+  const conts = [BED, ...TUBS.slice(0, train.length)];
   for (const g of gifts) {
     bodyToGift(g);
     if (g.lost) { g.lostT += dt; continue; }
@@ -989,10 +1207,10 @@ function stepGifts(dt) {
 let lostCount = 0;
 function loseGift(g) {
   g.lost = true; g.lostT = 0; g.body.allowSleep = true;
-  if (mode === 'mission' && missionActive) { lostCount++; flash(tr('lost', gifts.length - lostCount), 1300, false, true); thud(6); if (lostCount >= gifts.length) setTimeout(failMission, 900); }
+  if (isM() && missionActive) { lostCount++; flash(tr('lost', gifts.length - lostCount), 1300, false, true); thud(6); if (gifts.length - lostCount < needed()) setTimeout(failMission, 900); }
 }
 function snapshotGifts() { // před návratem na trať: zapamatuje dárky v korbách
-  return gifts.filter(g => !g.lost).map(g => { const b = (g.def[0] === 'bed' ? BED : TUB).body; _bq.copy(b.q).invert(); return { g, b, lp: g.pos.clone().sub(b.pos).applyQuaternion(_bq), lq: _bq.clone().multiply(g.q) }; });
+  return gifts.filter(g => !g.lost).map(g => { const b = containerOf(g.def[0]).body; _bq.copy(b.q).invert(); return { g, b, lp: g.pos.clone().sub(b.pos).applyQuaternion(_bq), lq: _bq.clone().multiply(g.q) }; });
 }
 function restoreGifts(snap) { for (const { g, b, lp, lq } of snap) { g.pos.copy(lp).applyQuaternion(b.q).add(b.pos); g.q.copy(b.q).multiply(lq); g.vel.copy(b.vel); g.w.set(0, 0, 0); giftToBody(g); } }
 
@@ -1074,7 +1292,7 @@ function moveFocus(dx, dy) {
 }
 function uiActivate() { const el = document.activeElement; if (el && navTargets().includes(el)) el.click(); else if (!$('end').classList.contains('hidden')) $('eAgain').click(); else if (!$('go').disabled) $('go').click(); }
 function uiBack() { if (boardOpen()) closeBoard(); else if (!$('end').classList.contains('hidden')) $('eMenu').click(); else if (running && paused) pause(false); }
-function focusDefault() { setTimeout(() => { if (boardOpen()) return; const el = !$('end').classList.contains('hidden') ? $('eAgain') : $('go'); if (el && !el.disabled && uiOpen()) el.focus(); }, 30); }
+function focusDefault() { setTimeout(() => { if (boardOpen()) return; const el = !$('end').classList.contains('hidden') ? ($('eNext').classList.contains('hidden') ? $('eAgain') : $('eNext')) : $('go'); if (el && !el.disabled && uiOpen()) el.focus(); }, 30); }
 const NAVKEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 addEventListener('keydown', e => {
   if (uiOpen()) {
@@ -1130,9 +1348,42 @@ function pollPad() {
 }
 
 // ================================================================ vozidla na scéně
-let carObj = null, trlObj = null;
+let carObj = null, trlObjs = [];
+// zjednodušená geometrie: vrcholy se přichytí do mřížky a slité trojúhelníky zmizí (soupeři pak grafiku nezatěžují)
+function simplify(geo, paint, cell) {
+  const P = geo.attributes.position.array, C = geo.attributes.color.array, set = new Set(paint.map(v => v & 0x3fffffff)), pos = [], col = [], pt = [], seen = new Set();
+  const r = v => Math.round(v / cell);
+  for (let t = 0; t < P.length; t += 9) {
+    const a = r(P[t]) + ',' + r(P[t + 1]) + ',' + r(P[t + 2]), b = r(P[t + 3]) + ',' + r(P[t + 4]) + ',' + r(P[t + 5]), c = r(P[t + 6]) + ',' + r(P[t + 7]) + ',' + r(P[t + 8]);
+    if (a === b || b === c || a === c) continue; const key = a < b ? (a < c ? a + b + c : c + a + b) : (b < c ? b + c + a : c + a + b); if (seen.has(key)) continue; seen.add(key);
+    if (set.has(t / 3)) pt.push(pos.length / 3); for (let k = 0; k < 9; k++) { pos.push(r(P[t + k]) * cell); col.push(C[t + k]); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3)); g.computeVertexNormals(); g.userData.paint = pt; return g;
+}
+let lowGeo = null; const pool = [];
+function makeRival(k) {
+  const lite = (m, cell) => simplify(m.geometry, (paintGeos.find(q => q.g === m.geometry) || { paint: [] }).paint, cell);
+  if (!lowGeo) { const cb = carObj.children[0], tb = trlObjs[0].children[0]; lowGeo = { car: lite(cb, 0.045), cw: car.wheels.map(w => lite(w.spin, 0.04)), trl: lite(tb, 0.045), tw: trl.wheels.map(w => lite(w.spin, 0.04)), mat: cb.material, wmat: car.wheels[0].spin.material }; }
+  const tinted = g => { const n = new THREE.BufferGeometry(); n.setAttribute('position', g.attributes.position); n.setAttribute('normal', g.attributes.normal); n.setAttribute('color', g.attributes.color.clone()); n.userData.paint = g.userData.paint; return n; };
+  const gc = tinted(lowGeo.car), gt = tinted(lowGeo.trl);
+  const unit = (src, geo, wg, tow) => {
+    const b = makeBody(src.m, 1, 1, 1); b.I.copy(src.I); b.sus = src.sus; b.pts = src.pts; const g = new THREE.Group(), m = new THREE.Mesh(geo, lowGeo.mat); m.castShadow = m.receiveShadow = true; g.add(m);
+    src.wheels.forEach((w, i) => { const st = new THREE.Group(), sp = new THREE.Mesh(wg[i], lowGeo.wmat); sp.castShadow = true; st.add(sp); g.add(st); b.wheels.push({ steer: st, spin: sp, hub: w.hub, front: w.front, rear: w.rear, t: 0, contact: false, omega: 0, ang: 0, comp: 0 }); });
+    if (tow) { const t = new THREE.Mesh(tow.geometry, lowGeo.mat); g.add(t); g.userData.tow = t; }
+    g.visible = false; scene.add(g); return { b, g };
+  };
+  const c = unit(car, gc, lowGeo.cw), ts = [0, 1, 2].map(() => unit(trl, gt, lowGeo.tw, trlObjs[0].userData.tow));
+  return { id: k, car: c.b, obj: c.g, trls: ts.map(t => t.b), tobj: ts.map(t => t.g), geos: [gc, gt], train: [], inp: { up: 0, down: 0, left: 0, right: 0, hand: 0 }, steer: 0, speedF: 0, load: 0, stop: false, lock: true, think: k * 3 };
+}
+function paintRival(v, color) { v.color = color; const c = new THREE.Color(color); for (const g of v.geos) { const a = g.attributes.color.array; for (const q of g.userData.paint) for (let k = 0; k < 3; k++) { a[(q + k) * 3] = c.r; a[(q + k) * 3 + 1] = c.g; a[(q + k) * 3 + 2] = c.b; } g.attributes.color.needsUpdate = true; } }
+function setRivals(n) {
+  while (pool.length < n) pool.push(makeRival(pool.length));
+  rivals = pool.slice(0, n); const free = COLORS.filter(c => c !== carPaint && c !== '#2b2d31');
+  for (const v of pool) { const on = rivals.includes(v); v.obj.visible = on; v.train = on ? v.trls.slice(0, train.length) : []; v.tobj.forEach((g, k) => { g.visible = on && k < train.length; g.userData.tow.visible = k < train.length - 1; }); if (on) paintRival(v, free[(v.id * 2 + 1) % free.length]); }
+}
+
 async function loadModels() {
-  const [mc, mt] = await decodeModels();
+  const [mc, mt, mh] = await decodeModels();
   const vm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05 });
   const wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   const build = (M, COM, b, steerable) => {
@@ -1149,24 +1400,44 @@ async function loadModels() {
     });
     scene.add(grp); return grp;
   };
-  carObj = build(mc, COM_C, car, true); trlObj = build(mt, COM_T, trl, false);
+  carObj = build(mc, COM_C, car, true); trlObjs = [build(mt, COM_T, trl, false)];
+  // další vozíky sdílejí geometrii prvního
+  for (let k = 1; k < MAXT; k++) {
+    const g = new THREE.Group(), src = trlObjs[0]; g.add(src.children[0].clone());
+    for (const w of trl.wheels) { const st = new THREE.Group(), sp = w.spin.clone(); st.add(sp); g.add(st); trls[k].wheels.push({ steer: st, spin: sp, hub: w.hub, front: false, rear: true, t: 0, contact: false, omega: 0, ang: 0, comp: 0 }); }
+    scene.add(g); trlObjs.push(g);
+  }
+  // tažné zařízení vozíku: stejný díl, jaký má na zádi auto
+  { const P = mh.parts[0], pos = P.pos.map((x, i) => i % 3 === 2 ? x + REAR.z - HITCH.z : x), cl = P.cl;
+    const geo = buildGeo({ pos, cl }, COM_T); trlObjs.forEach((o, k) => { if (k === MAXT - 1) return; const m = new THREE.Mesh(geo, vm); m.castShadow = true; o.add(m); o.userData.tow = m; }); }
   applyPaint();
 }
 
 // ================================================================ hra
 let running = false, paused = true, ended = false, camMode = 0, TR = MIS, ci = 0, nextCp = 0, lapT = 0, lap = 1, timing = false, countdown = 0, cdShown = 0, upsideT = 0, missionActive = false;
-let CPS = [];
-function placeCar(T, i, lift) {
-  const x = T.X[i], z = T.Z[i];
+let CPS = [], lvl = null;
+const onCirc = () => mode === 'race' || mode === 'vs';
+const isM = () => mode === 'mission' || mode === 'campaign', needed = () => lvl ? lvl.need : 1;
+function placeCar(T, i, lift, lat) { ME.train = train; placeVehicle(ME, T, i, lift, lat); steer = 0; ci = i; camInit = false; }
+function placeVehicle(v, T, i, lift, lat = 0) {
+  const { car, train } = v, x = T.X[i] - T.DZ[i] * lat, z = T.Z[i] + T.DX[i] * lat; v.steer = 0;
   car.pos.set(x, H(x, z) + (lift || 1.0), z);
   car.q.setFromAxisAngle(V3(0, 1, 0), Math.atan2(T.DX[i], T.DZ[i]));
-  car.vel.set(0, 0, 0); car.w.set(0, 0, 0); steer = 0; ci = i; camInit = false;
-  if (trailerOn) {
-    trl.q.copy(car.q);
-    trl.pos.copy(hitchC).applyQuaternion(car.q).add(car.pos).sub(_t.copy(hitchT).applyQuaternion(trl.q));
-    const hb = H(trl.pos.x, trl.pos.z) + 0.75; if (trl.pos.y < hb) trl.pos.y = hb;
-    trl.vel.set(0, 0, 0); trl.w.set(0, 0, 0);
-  }
+  car.vel.set(0, 0, 0); car.w.set(0, 0, 0);
+  // vozíky srovnané za autem podél trati a podle sklonu terénu
+  let lead = car, h = hitchC, back = i;
+  train.forEach((t, k) => {
+    const hp = _ra.copy(h).applyQuaternion(lead.q).add(lead.pos).clone(); back = T.idx(back - (k ? 3 : 4));
+    let yaw = Math.atan2(T.DX[i], T.DZ[i]), pitch = 0;
+    if (train.length > 1) {
+      const q = T.idx(back - 2); if (T.closed || back > 3) yaw = Math.atan2(hp.x - T.X[q] + T.DZ[q] * lat, hp.z - T.Z[q] - T.DX[q] * lat);
+      const L = 2.3; pitch = Math.atan2(H(hp.x - Math.sin(yaw) * L, hp.z - Math.cos(yaw) * L) + 0.5 + (lift || 1) * 0.6 - hp.y, L);
+    }
+    t.q.setFromEuler(new THREE.Euler(Math.max(-0.35, Math.min(0.35, pitch)), yaw, 0, 'YXZ'));
+    t.pos.copy(hp).sub(_t.copy(hitchT).applyQuaternion(t.q));
+    if (train.length === 1) { const hb = H(t.pos.x, t.pos.z) + 0.75; if (t.pos.y < hb) t.pos.y = hb; }
+    t.vel.set(0, 0, 0); t.w.set(0, 0, 0); lead = t; h = hitchR;
+  });
 }
 function resetToTrack() {
   if (!running || paused || ended) return;
@@ -1177,37 +1448,130 @@ function resetToTrack() {
 }
 let msgTimer = 0;
 function flash(t, ms, small, bad) { const m = $('msg'); m.innerHTML = small ? `<small>${t}</small>` : t; m.classList.toggle('bad', !!bad); m.style.opacity = 1; clearTimeout(msgTimer); msgTimer = setTimeout(() => m.style.opacity = 0, ms); }
-function setTrailer(on) { trailerOn = on; trlObj.visible = on; }
+function setTrailers(n) { train = trls.slice(0, n); trailerOn = n > 0; trlObjs.forEach((o, k) => { o.visible = k < n; if (o.userData.tow) o.userData.tow.visible = k < n - 1; }); }
 function newRun() {
-  TR = mode === 'race' ? CIR : MIS;
-  setTrailer(mode === 'mission' || withTrailer);
+  TR = onCirc() ? CIR : MIS; lvl = mode === 'campaign' ? levelOf(campSel) : null;
+  setTrailers(trailersFor());
   clearGifts();
-  const start = mode === 'race' ? 16 : 8;
-  placeCar(TR, start, 0.9);
+  const start = mode === 'race' ? 16 : 8 + 3 * Math.max(0, train.length - 1);
+  CPS = onCirc() ? [1, 2, 3, 4, 5, 6, 7].map(k => Math.floor(k * CIR.N / 8)) : [0.2, 0.4, 0.6, 0.8].map(u => Math.floor(u * MIS.N));
+  ended = false; countdown = 3; throttleLock = true;
+  if (mode === 'vs') initRace(); else { setRivals(0); placeCar(TR, start, 0.9); }
   for (let i = 0; i < 360; i++) step(DT);
-  car.vel.set(0, 0, 0); car.w.set(0, 0, 0); trl.vel.set(0, 0, 0); trl.w.set(0, 0, 0);
+  for (const b of [car, ...train, ...rivals.flatMap(v => [v.car, ...v.train])]) { b.vel.set(0, 0, 0); b.w.set(0, 0, 0); }
   missionActive = false; lostCount = 0;
-  if (mode === 'mission') { placeGifts(); throttleLock = true; for (let i = 0; i < 480; i++) step(DT); }
-  CPS = mode === 'race' ? [1, 2, 3, 4, 5, 6, 7].map(k => Math.floor(k * CIR.N / 8)) : [0.2, 0.4, 0.6, 0.8].map(u => Math.floor(u * MIS.N));
-  nextCp = 0; lap = 1; lapT = 0; timing = false; ended = false; ci = start;
+  if (isM()) { placeGifts(); throttleLock = true; for (let i = 0; i < 480; i++) step(DT); }
+  nextCp = 0; lap = 1; lapT = 0; timing = false; ended = false; ci = mode === 'vs' ? ME.ci : start; if (mode === 'vs') nextCp = ME.cp; vsPos = vsOpp + 1;
   if (mode !== 'free') { countdown = 3; cdShown = 0; throttleLock = true; } else { countdown = 0; throttleLock = false; }
-  missionActive = mode === 'mission';
+  missionActive = isM();
   $('llast').textContent = '–';
-  const mis = mode === 'mission';
+  const mis = isM(); $('rLimit').classList.toggle('hidden', !(lvl && lvl.limit)); $('rNeed').classList.toggle('hidden', !lvl);
   $('rGifts').classList.toggle('hidden', !mis); $('rPen').classList.toggle('hidden', !mis);
-  $('rLap').classList.toggle('hidden', mis); $('rLast').classList.toggle('hidden', mis);
-  $('lbest').textContent = fmt(mis ? bestMission : bestLap);
+  $('rLap').classList.toggle('hidden', mis); $('rLast').classList.toggle('hidden', mis); $('rPos').classList.toggle('hidden', mode !== 'vs');
+  $('lbest').textContent = fmt(mode === 'vs' ? null : lvl ? (camp[lvl.id] || {}).best : mis ? bestMission : bestLap);
   beacon.visible = mode !== 'free';
 }
 let lastSig = '';
+// ================================================================ závod s počítačem
+const AI_NAMES = ['Dasher', 'Comet', 'Blitzen'], SKILL = [0.74, 0.88, 1.0];
+let racePlan = null, vsPos = 1;
+function planRace() { // rychlost, kterou snese zatáčka v daném místě, a kde začít brzdit
+  const T = CIR, N = T.N, v = new Float32Array(N), ice = ICEZ0[0];
+  for (let i = 0; i < N; i++) {
+    const a = T.idx(i - 9), b = T.idx(i + 9); let d = Math.abs(Math.atan2(T.DX[b], T.DZ[b]) - Math.atan2(T.DX[a], T.DZ[a])); if (d > Math.PI) d = 2 * Math.PI - d;
+    const onIce = Math.hypot(T.X[i] - ice.x, T.Z[i] - ice.z) < ice.r + 4;
+    v[i] = Math.min(34, Math.sqrt((onIce ? 0.17 : 0.52) * G * 18 / Math.max(d, 0.01)));
+  }
+  for (const [u0, u1, m] of [[0.2, 0.285, 21], [0.525, 0.565, 23]]) for (let i = Math.floor(u0 * N); i < u1 * N; i++) v[i] = Math.min(v[i], m); // vlny a skok
+  for (let pass = 0; pass < 2; pass++) for (let i = N - 1; i >= 0; i--) { const n = v[(i + 1) % N]; v[i] = Math.min(v[i], Math.sqrt(n * n + 2 * 4.2)); }
+  racePlan = v;
+}
+const latOf = (T, i, p) => (p.x - T.X[i]) * -T.DZ[i] + (p.z - T.Z[i]) * T.DX[i];
+function aiThink(v, dt) {
+  const T = CIR, N = T.N, c = v.car, inp = v.inp, sp = Math.max(0, v.speedF);
+  trackVehicle(v, dt);
+  const i = v.ci; let lane = v.lane, vmax = racePlan[(i + 3) % N] * v.skill * [1.15, 0.95, 0.9, 0.86][v.train.length]; if (v.time != null) vmax = Math.min(vmax, 11);
+  // předjíždění: když je někdo vpředu ve stejné stopě, vybrat volnější stranu, jinak zpomalit za ním
+  const myLat = latOf(T, i, c.pos);
+  for (const o of [ME, ...rivals]) { if (o === v) continue;
+    for (const b of [o.car, ...o.train]) {
+      const ax = (b.pos.x - c.pos.x) * T.DX[i] + (b.pos.z - c.pos.z) * T.DZ[i]; if (ax < -3 || ax > 9 + sp * 0.9) continue;
+      const lat = latOf(T, T.idx(i + Math.max(0, Math.round(ax))), b.pos); if (Math.abs(lat - lane) > 2.7 && Math.abs(lat - myLat) > 2.4) continue;
+      const bv = b.vel.x * T.DX[i] + b.vel.z * T.DZ[i];
+      if (Math.abs(lat - myLat) > 2.2) lane = lat + Math.sign(myLat - lat) * 3.4; else lane = lat > 0.3 ? lat - 3.5 : lat < -0.3 ? lat + 3.5 : 3.5 * (v.id % 2 ? 1 : -1);
+      if (Math.abs(lat - myLat) < 2 && ax > 0 && ax < 7 + Math.max(0, sp - bv) * 1.3) vmax = Math.min(vmax, Math.max(3, bv - (ax < 6 ? 1.5 : 0)));
+    } }
+  lane = Math.max(-4.8, Math.min(4.8, lane)); v.laneNow += (lane - v.laneNow) * Math.min(1, dt * 1.6);
+  const k = T.idx(i + 9 + Math.round(sp * 0.55)), tx = T.X[k] - T.DZ[k] * v.laneNow - c.pos.x, tz = T.Z[k] + T.DX[k] * v.laneNow - c.pos.z;
+  const err = Math.atan2(c.fw.x * tz - c.fw.z * tx, c.fw.x * tx + c.fw.z * tz), st = Math.max(-1, Math.min(1, -err * 2.4));
+  inp.left = Math.max(0, st); inp.right = Math.max(0, -st); if (Math.abs(err) > 0.5) vmax = Math.min(vmax, 8);
+  inp.up = sp < vmax ? Math.min(1, (vmax - sp) * 0.7 + 0.25) : 0; inp.down = sp > vmax + 1.2 ? Math.min(1, (sp - vmax) * 0.35) : 0;
+  // zaseknutí nebo převrácení: po chvíli zpátky na trať, až bude volno
+  const bad = c.up.y < 0.3 || v.train.some(t => t.up.y < 0.2) || sp < 1.2 || v.off > 22; v.stuck = bad && !v.lock ? v.stuck + dt : 0;
+  if (v.stuck > 3) { const x = T.X[i], z = T.Z[i]; if ([ME, ...rivals].every(o => o === v || [o.car, ...o.train].every(b => Math.hypot(b.pos.x - x, b.pos.z - z) > 9))) { placeVehicle(v, T, i, 1.0); v.stuck = 0; v.laneNow = 0; } }
+}
+// postup po okruhu společný pro hráče i soupeře: checkpointy, kola, celková vzdálenost
+function trackVehicle(v, dt) {
+  const T = CIR, N = T.N, p = v.car.pos, prev = v.ci; let [i, d] = nearestLocal(T, p.x, p.z, prev, 30);
+  if (d > 30) { const [gi, gd] = nearestOn(T, p.x, p.z); if (gi >= 0 && gd < d) { i = gi; d = gd; } }
+  v.ci = i; v.off = d; let delta = i - prev; if (delta > N / 2) delta -= N; if (delta < -N / 2) delta += N;
+  if (countdown <= 0 && v.time == null && d <= 45 && delta > 0 && delta <= 250) {
+    const crossed = c => { let a = c - prev; if (a < 0) a += N; return a > 0 && a <= delta; };
+    if (v.cp < CPS.length) { if (crossed(CPS[v.cp])) { v.cp++; v.event = 'cp'; } }
+    else if (crossed(0)) { v.laps++; v.cp = 0; v.event = 'lap'; if (v.laps >= vsLaps) v.time = lapT; }
+  }
+  const lim = v.cp < CPS.length ? CPS[v.cp] + 40 : N; v.dist = v.laps * N + (v.laps < 0 && i < N / 2 ? i + N : v.cp === 0 && i > N * 0.9 ? i - N : Math.min(i, lim));
+}
+const standings = () => [ME, ...rivals].sort((a, b) => a.time != null || b.time != null ? (a.time ?? 1e9) - (b.time ?? 1e9) : b.dist - a.dist);
+function initRace() {
+  if (!racePlan) planRace(); setRivals(vsOpp); const T = CIR, len = 5.5 + 3.4 * train.length, n = vsOpp + 1, lanes = [-2.2, 2.2, 0];
+  const slot = k => [T.idx(-(5 + Math.round(k * (len + 3) / 2))), k % 2 ? 3 : -3];
+  const init = (v, k) => { const [i, lat] = slot(k); v.ci = i; v.cp = CPS.length; v.laps = -1; v.time = null; v.dist = i - T.N; v.off = 0; v.stuck = 0; v.event = null; v.lap0 = 0; v.bestLap = null; return [i, lat]; };
+  rivals.forEach((v, k) => { const [i, lat] = init(v, k); placeVehicle(v, T, i, 0.9, lat); v.lane = lanes[k]; v.laneNow = lat; v.skill = SKILL[vsSkill] * (1 + [0.015, 0, -0.025][k]); v.think = k * 3 + 1; });
+  const [i, lat] = init(ME, n - 1); placeCar(T, i, 0.9, lat);
+}
+function vsProgress(dt) {
+  trackVehicle(ME, dt); ci = ME.ci; nextCp = ME.cp; lap = Math.max(1, ME.laps + 1);
+  const ev = ME.event; ME.event = null; const order = standings(), pos = order.indexOf(ME) + 1;
+  if (ev === 'cp') { flash(`${tr('cp', ME.cp, CPS.length)}<small>${tr('vsPlace', pos, order.length)}</small>`, 1000); tone(1320, 0.25, 'sine', 0.07); }
+  if (ev === 'lap') {
+    if (ME.laps > 0) { const t = lapT - ME.lap0; if (ME.bestLap == null || t < ME.bestLap) ME.bestLap = t; $('llast').textContent = fmt(t); $('lbest').textContent = fmt(ME.bestLap); }
+    ME.lap0 = lapT;
+    if (ME.time != null) { showRaceEnd(); return; }
+    if (ME.laps > 0) { flash(ME.laps === vsLaps - 1 ? `${tr('vsFinal')}<small>${tr('vsPlace', pos, order.length)}</small>` : `${tr('vsLap', ME.laps + 1, vsLaps)}<small>${tr('vsPlace', pos, order.length)}</small>`, 1600); bell(); }
+  }
+  vsPos = pos;
+}
+function renderRaceEnd(e) {
+  $('eHead').textContent = tr('vsHead', vsLapsTxt(e.laps), e.trailers); $('eMedal').textContent = tr('vsPlace', e.pos, e.rows.length); $('eTot').textContent = fmt(e.total);
+  $('eGoal').textContent = tr('vsBest', fmt(e.best)); const el = $('eVs'); el.textContent = '';
+  e.rows.forEach((r, k) => { const li = document.createElement('li'); if (r.me) li.className = 'me'; const add = (t, x) => { const q = document.createElement(t); q.textContent = x; li.append(q); return q; }; add('i', k + 1 + '.'); const n = add('span', r.me ? tr('vsYou') : r.name); const dot = document.createElement('em'); dot.style.background = r.color; n.prepend(dot); add('small', ''); add('b', r.time != null ? fmt(r.time) : tr('vsBehind', r.gap)); el.append(li); });
+  $('eNext').classList.add('hidden'); $('eAgain').classList.add('p'); $('eKeysT').textContent = tr('eKeys');
+}
+const vsLapsTxt = n => tr('vsLapsN', n);
+function showRaceEnd() {
+  ended = true; timing = false; throttleLock = true; const order = standings(), pos = order.indexOf(ME) + 1;
+  endState = { vs: true, pos, total: ME.time, best: ME.bestLap, laps: vsLaps, trailers: train.length, rows: order.map(v => ({ me: !!v.me, name: AI_NAMES[v.id], color: v.me ? carPaint : v.color, time: v.time, gap: Math.max(1, Math.round(ME.dist - v.dist)) })) };
+  $('end').classList.remove('fail'); renderEnd(); $('eLb').classList.add('hidden');
+  if (pos === 1) bell(); else tone(520, 0.4, 'triangle', 0.1);
+  setTimeout(() => { if (!ended) return; $('end').classList.remove('hidden'); focusDefault(); }, 1500);
+}
+
+let loading = false;
 function startGame(restart) {
-  initAudio();
+  if (loading) return; initAudio();
+  const need = mode === 'campaign' ? campSel : 0;
+  if (need !== worldId) { // jiná mapa: nejdřív ukázat hlášku, pak stavět
+    loading = true; $('menu').classList.add('hide'); $('end').classList.add('hidden'); running = false; flash(tr('building'), 60000, true);
+    setTimeout(() => { try { loadWorld(need); } finally { loading = false; } $('msg').style.opacity = 0; startGame(true); lastT = performance.now(); }, 80); return;
+  }
   $('menu').classList.add('hide'); $('end').classList.add('hidden'); if (document.activeElement) document.activeElement.blur();
-  const sig = mode + '|' + (mode === 'mission' || withTrailer);
+  const sig = mode + '|' + trailersFor() + '|' + (mode === 'campaign' ? campSel : mode === 'vs' ? [vsOpp, vsLaps, vsSkill] : 0);
   if (!running || restart || sig !== lastSig) newRun();
   lastSig = sig; running = true; paused = false;
   for (const el of ['lap', 'mm', 'spd', 'pause', 'hint']) $(el).classList.remove('hidden');
   if (mode === 'free') $('lap').classList.add('hidden');
+  if (restart && lvl) flash(`${lvl.id}. ${lvl[lang][0]}`, 1500, true);
   setTimeout(() => $('hint').style.opacity = 0, 7000);
 }
 function pause(p) {
@@ -1221,7 +1585,7 @@ function pause(p) {
 }
 $('go').addEventListener('click', () => startGame(false));
 $('eAgain').addEventListener('click', () => startGame(true));
-$('eMenu').addEventListener('click', () => { $('end').classList.add('hidden'); running = false; paused = true; $('menu').classList.remove('hide'); setGo('go'); statusKey = null; $('status').textContent = ''; syncMenu(); for (const el of ['lap', 'mm', 'spd', 'pause', 'hint']) $(el).classList.add('hidden'); focusDefault(); });
+$('eMenu').addEventListener('click', () => { if (endState && endState.lvl && !endState.fail && levelOf(endState.lvl.id + 1)) selectLevel(endState.lvl.id + 1); $('end').classList.add('hidden'); running = false; paused = true; $('menu').classList.remove('hide'); setGo('go'); statusKey = null; $('status').textContent = ''; syncMenu(); for (const el of ['lap', 'mm', 'spd', 'pause', 'hint']) $(el).classList.add('hidden'); focusDefault(); });
 
 // ================================================================ žebříček (Firestore přes REST)
 // Údaje projektu nejsou tajné, zápis hlídají pravidla databáze (soubor firestore.rules).
@@ -1310,7 +1674,7 @@ async function renderBoard() {
   if (b === boardTab) $('lbMsg').textContent = lbStateText(b, rows) || (boardNote ? tr(boardNote) : '');
 }
 function renderLb() { $('lbPend').textContent = !LB.nick && Object.keys(LB.pending).length ? tr('lbPend') : ''; renderBoard(); if (ended) renderEndBoard(); }
-function openBoard() { boardFrom = document.activeElement; boardNote = null; boardTab = mode === 'race' ? (withTrailer ? 'race_trailer' : 'race_solo') : 'mission'; $('lbNick').value = LB.nick; $('board').classList.remove('hidden'); renderBoard(); if (LB.pending[boardTab] && LB.nick) LB.flush(boardTab); $('lbClose').focus({ preventScroll: true }); }
+function openBoard() { boardFrom = document.activeElement; boardNote = null; boardTab = mode === 'race' ? (nTrl ? 'race_trailer' : 'race_solo') : 'mission'; $('lbNick').value = LB.nick; $('board').classList.remove('hidden'); renderBoard(); if (LB.pending[boardTab] && LB.nick) LB.flush(boardTab); $('lbClose').focus({ preventScroll: true }); }
 function closeBoard() { $('board').classList.add('hidden'); if (boardFrom && boardFrom.offsetParent) boardFrom.focus(); else focusDefault(); }
 $('lbOpen').onclick = $('eLbOpen').onclick = openBoard; $('lbClose').onclick = closeBoard;
 $('lbTabs').onclick = e => { const b = e.target.closest('button'); if (b) { boardTab = b.dataset.b; renderBoard(); } };
@@ -1319,28 +1683,35 @@ $('eForm').onsubmit = e => { e.preventDefault(); if (LB.setNick($('eNick').value
 langHooks.push(renderLb); renderLb();
 if (LB.nick) for (const b in LB.pending) LB.flush(b); // co se minule neodeslalo
 function medalOf(t) { const m = TUNE.medal; return tr(t <= m[0] ? 'gold' : t <= m[1] ? 'silver' : t <= m[2] ? 'bronze' : 'delivered'); }
+let failReason = 'lost';
 function renderEnd() {
-  const e = endState; if (!e) return;
-  $('eHead').textContent = tr(e.fail ? 'failHead' : 'eHead');
-  $('eMedal').textContent = e.fail ? tr('failTitle') : medalOf(e.total); $('eTot').textContent = e.fail ? `0 / ${e.count}` : fmt(e.total);
+  const e = endState; $('eVs').classList.toggle('hidden', !(e && e.vs)); $('eLines').classList.toggle('hidden', !!(e && e.vs)); if (!e) return; if (e.vs) { renderRaceEnd(e); return; } const L = e.lvl, next = L && !e.fail && levelOf(L.id + 1);
+  $('eHead').textContent = L ? `${L.id}. ${L[lang][0]}` : tr(e.fail ? 'failHead' : 'eHead');
+  $('eMedal').textContent = e.fail ? tr('failTitle') : L ? starTxt(e.stars) : medalOf(e.total); $('eTot').textContent = e.fail ? `${e.count - e.lost} / ${e.count}` : fmt(e.total);
   $('eDrive').textContent = fmt(e.drive); $('eGifts').textContent = `${e.count - e.lost} / ${e.count}`; $('ePen').textContent = `+${e.lost * 5} s`;
-  $('eBest').textContent = fmt(bestMission) + (e.nb ? tr('newTag') : '');
-  $('eGoal').textContent = e.fail ? tr('failGoal') : tr('goal', fmt(TUNE.medal[0]), fmt(TUNE.medal[1]), fmt(TUNE.medal[2]));
+  $('eBest').textContent = fmt(L ? (camp[L.id] || {}).best : bestMission) + (e.nb ? tr('newTag') : '');
+  $('eGoal').textContent = L ? (e.fail ? tr(e.reason === 'timeUp' ? 'cFailTime' : 'cFailLost', L.need) : (next ? '' : tr('cDone') + ' ') + tr('cGoal', fmt(L.stars[0]), fmt(L.stars[1]))) : e.fail ? tr('failGoal') : tr('goal', fmt(TUNE.medal[0]), fmt(TUNE.medal[1]), fmt(TUNE.medal[2]));
+  $('eNext').classList.toggle('hidden', !next); $('eAgain').classList.toggle('p', !next); $('eKeysT').textContent = tr(L ? 'eKeysC' : 'eKeys');
 }
 langHooks.push(renderEnd);
 function showEnd(fail) {
-  ended = true; timing = false; missionActive = false; throttleLock = true;
-  const total = lapT + lostCount * 5;
-  const nb = !fail && (bestMission == null || total < bestMission); if (nb) { bestMission = total; store.set('xm-best-mission', total); }
-  endState = { fail, total, drive: lapT, lost: lostCount, count: gifts.length, nb }; renderEnd();
-  $('end').classList.toggle('fail', fail); $('eLb').classList.toggle('hidden', fail);
-  if (!fail) { endState.lb = true; LB.offer('mission', total, lostCount); renderEndBoard(); }
-  if (fail) { flash(tr('allLost'), 1400, false, true); tone(220, 0.5, 'sawtooth', 0.08); tone(165, 0.7, 'sawtooth', 0.08, 0.3); } else bell();
-  setTimeout(() => { $('end').classList.remove('hidden'); focusDefault(); }, fail ? 1500 : 1200);
+  if (ended) return; ended = true; timing = false; missionActive = false; throttleLock = true;
+  const total = lapT + lostCount * 5; let nb, stars = 0;
+  if (lvl) {
+    const old = camp[lvl.id] || {}; nb = !fail && (old.best == null || total < old.best);
+    if (!fail) { stars = total <= lvl.stars[0] ? 3 : total <= lvl.stars[1] ? 2 : 1; camp[lvl.id] = { stars: Math.max(stars, old.stars || 0), best: nb ? total : old.best }; store.set('xm-camp', camp); }
+  } else { nb = !fail && (bestMission == null || total < bestMission); if (nb) { bestMission = total; store.set('xm-best-mission', total); } }
+  endState = { fail, total, drive: lapT, lost: lostCount, count: gifts.length, nb, lvl, stars, reason: failReason }; renderEnd();
+  $('end').classList.toggle('fail', fail); $('eLb').classList.toggle('hidden', fail || !!lvl);
+  if (!fail && !lvl) { endState.lb = true; LB.offer('mission', total, lostCount); renderEndBoard(); }
+  if (fail) { flash(tr(failReason === 'timeUp' ? 'timeUp' : lostCount >= gifts.length ? 'allLost' : 'tooMany'), 1400, false, true); tone(220, 0.5, 'sawtooth', 0.08); tone(165, 0.7, 'sawtooth', 0.08, 0.3); } else bell();
+  setTimeout(() => { if (!ended) return; $('end').classList.remove('hidden'); focusDefault(); }, fail ? 1500 : 1200);
 }
 function finishMission() { showEnd(false); }
-function failMission() { if (!ended && mode === 'mission' && lostCount >= gifts.length) showEnd(true); }
+function failMission() { if (!ended && missionActive && gifts.length - lostCount < needed()) { failReason = 'lost'; showEnd(true); } }
+$('eNext').addEventListener('click', () => { const n = endState && endState.lvl && levelOf(endState.lvl.id + 1); if (!n) return; selectLevel(n.id); startGame(true); });
 function progress(dt) {
+  if (mode === 'vs' && countdown <= 0) { if (!ended) { if (timing) lapT += dt; vsProgress(dt); } else lapT += dt; return; }
   const T = TR;
   const [i, d] = nearestLocal(T, car.pos.x, car.pos.z, ci, 70);
   let ni = i, nd = d;
@@ -1350,10 +1721,11 @@ function progress(dt) {
   if (countdown > 0) {
     countdown -= dt; const c = Math.ceil(countdown);
     if (c !== cdShown && c > 0) { cdShown = c; flash(String(c), 900); tone(660, 0.15, 'square', 0.06); }
-    if (countdown <= 0) { throttleLock = false; timing = true; lapT = 0; flash(tr(mode === 'mission' ? 'careful' : 'start'), 900); tone(990, 0.3, 'square', 0.07); }
+    if (countdown <= 0) { throttleLock = false; timing = true; lapT = 0; flash(tr(isM() ? 'careful' : 'start'), 900); tone(990, 0.3, 'square', 0.07); }
     return;
   }
   if (timing) lapT += dt;
+  if (lvl && lvl.limit && lapT >= lvl.limit) { failReason = 'timeUp'; showEnd(true); return; }
   if (nd > 45) return;
   let delta = ci - prev; if (T.closed) { if (delta > T.N / 2) delta -= T.N; if (delta < -T.N / 2) delta += T.N; }
   if (delta <= 0 || delta > 250) return;
@@ -1367,26 +1739,28 @@ function progress(dt) {
       flash(`${tr('lap', lap, fmt(last))}<small>${nb ? tr('newBest') : tr('best', fmt(bestLap))}</small>`, 2400); bell();
       LB.offer(trailerOn ? 'race_trailer' : 'race_solo', last, 0);
       lap++; nextCp = 0; lapT = 0; $('llast').textContent = fmt(last); $('lbest').textContent = fmt(bestLap);
-    } else if (mode === 'mission' && ci >= T.N - 14) finishMission();
+    } else if (isM() && ci >= T.N - 14) finishMission();
   }
 }
 
 // minimapa
 const mm = $('mm'), mx = mm.getContext('2d'), mmBase = document.createElement('canvas'); mmBase.width = mmBase.height = 340;
 const MK = 340 / (HALF * 2 * 0.9);
-{
-  const x = mmBase.getContext('2d'), o = 170;
+function drawMapBase() {
+  const x = mmBase.getContext('2d'), o = 170; x.clearRect(0, 0, 340, 340);
   x.fillStyle = 'rgba(230,240,250,.18)'; x.beginPath(); x.arc(o, o, 168, 0, 7); x.fill();
   for (const z0 of ICEZ) { x.fillStyle = '#9fd0e6'; x.beginPath(); x.arc(o + z0.x * MK, o + z0.z * MK, z0.r * MK, 0, 7); x.fill(); }
   const line = (T, c, w) => { x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = w + 6; x.lineJoin = x.lineCap = 'round'; x.beginPath(); for (let i = 0; i <= T.N; i += 4) { const j = T.closed ? i % T.N : Math.min(i, T.N - 1); i ? x.lineTo(o + T.X[j] * MK, o + T.Z[j] * MK) : x.moveTo(o + T.X[j] * MK, o + T.Z[j] * MK); } x.stroke(); x.strokeStyle = c; x.lineWidth = w; x.stroke(); };
-  line(CIR, '#e9e1d2', 6); line(MIS, '#f08a8a', 6);
-  x.fillStyle = '#fff'; x.fillRect(o + CIR.X[0] * MK - 6, o + CIR.Z[0] * MK - 6, 12, 12);
+  if (!worldId) line(CIR, '#e9e1d2', 6); line(MIS, '#f08a8a', 6);
+  if (!worldId) { x.fillStyle = '#fff'; x.fillRect(o + CIR.X[0] * MK - 6, o + CIR.Z[0] * MK - 6, 12, 12); }
   x.fillStyle = '#d62839'; x.beginPath(); x.arc(o + CABIN.x * MK, o + CABIN.z * MK, 10, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
 }
+drawMapBase();
 function drawMap() {
   const o = 170; mx.clearRect(0, 0, 340, 340); mx.drawImage(mmBase, 0, 0);
-  if (mode !== 'free' && countdown <= 0 && !ended) { const c = nextCp < CPS.length ? CPS[nextCp] : (mode === 'race' ? 0 : TR.N - 1); mx.fillStyle = '#ffd23f'; mx.beginPath(); mx.arc(o + TR.X[c] * MK, o + TR.Z[c] * MK, 9, 0, 7); mx.fill(); }
-  if (trailerOn) { mx.fillStyle = '#5b4079'; mx.beginPath(); mx.arc(o + trl.pos.x * MK, o + trl.pos.z * MK, 6, 0, 7); mx.fill(); }
+  if (mode !== 'free' && countdown <= 0 && !ended) { const c = nextCp < CPS.length ? CPS[nextCp] : (onCirc() ? 0 : TR.N - 1); mx.fillStyle = '#ffd23f'; mx.beginPath(); mx.arc(o + TR.X[c] * MK, o + TR.Z[c] * MK, 9, 0, 7); mx.fill(); }
+  for (const t of train) { mx.fillStyle = trlSame ? carPaint : trlPaint; mx.beginPath(); mx.arc(o + t.pos.x * MK, o + t.pos.z * MK, 5, 0, 7); mx.fill(); }
+  for (const v of rivals) { mx.fillStyle = v.color; mx.strokeStyle = '#111'; mx.lineWidth = 2; mx.beginPath(); mx.arc(o + v.car.pos.x * MK, o + v.car.pos.z * MK, 8, 0, 7); mx.fill(); mx.stroke(); }
   const a = Math.atan2(car.fw.x, car.fw.z);
   mx.save(); mx.translate(o + car.pos.x * MK, o + car.pos.z * MK); mx.rotate(-a); mx.fillStyle = '#d62839'; mx.strokeStyle = '#fff'; mx.lineWidth = 3;
   mx.beginPath(); mx.moveTo(0, 14); mx.lineTo(9, -9); mx.lineTo(0, -4); mx.lineTo(-9, -9); mx.closePath(); mx.fill(); mx.stroke(); mx.restore();
@@ -1412,12 +1786,20 @@ function updCamera(dt) {
     camPos.copy(_tp); camLook.copy(_tl); camera.fov = 72; camera.up.copy(car.up);
   } else {
     camera.up.set(0, 1, 0);
-    const tr = trailerOn ? 1.35 : 1;
-    const dist = (camMode === 0 ? 8.5 : 15) * tr, hgt = (camMode === 0 ? 3.4 : 6.5) * (trailerOn ? 1.25 : 1);
-    _tp.copy(car.pos).addScaledVector(_cf, -dist); _tp.y += hgt;
-    _tl.copy(car.pos).addScaledVector(_cf, trailerOn ? 1 : 3); _tl.y += 0.9;
+    const tr = [1, 1.35, 1.8, 2.3][train.length];
+    const dist = (camMode === 0 ? 8.5 : 15) * tr, hgt = (camMode === 0 ? 3.4 : 6.5) * [1, 1.25, 1.7, 2.1][train.length];
+    if (train.length > 1 && speedF > -2) { // delší souprava: kamera jede za posledním vozíkem v jeho stopě
+      const q = train[train.length - 1]; _ep.set(q.fw.x, 0, q.fw.z).normalize();
+      _tp.copy(q.pos).addScaledVector(_ep, camMode === 0 ? -7.5 : -15); _tp.y = Math.max(q.pos.y, car.pos.y * 0.5 + q.pos.y * 0.5) + (camMode === 0 ? 5.2 : 10);
+    } else { _tp.copy(car.pos).addScaledVector(_cf, -dist); _tp.y += hgt; }
+    _tl.copy(car.pos).addScaledVector(_cf, [3, 1, -1.5, -3.5][train.length]); _tl.y += 0.9;
     if (!camInit) { camPos.copy(_tp); camLook.copy(_tl); camInit = true; }
     camPos.lerp(_tp, 1 - Math.exp(-dt * 4.5)); camLook.lerp(_tl, 1 - Math.exp(-dt * 9));
+    { // uhnout stromům, aby korunou neprojížděla kamera
+      const cx = Math.floor((camPos.x + HALF) / OC), cz = Math.floor((camPos.z + HALF) / OC);
+      for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const X = cx + a, Z = cz + c; if (X < 0 || Z < 0 || X >= OG || Z >= OG) continue;
+        for (const o of obins[Z * OG + X]) { if (o.r > 0.7) continue; const dx = camPos.x - o.x, dz = camPos.z - o.z, d = Math.hypot(dx, dz), rr = o.r * 5.2 + 0.7; if (d < rr && d > 1e-3) { const k = (rr - d) / d; camPos.x += dx * k; camPos.z += dz * k; } } }
+    }
     camPos.y = Math.max(camPos.y, H(camPos.x, camPos.z) + 1.2);
     camera.fov = 62 + Math.min(14, Math.abs(speedF) * 0.35);
   }
@@ -1428,17 +1810,17 @@ function updCamera(dt) {
 // hlavní smyčka
 let acc = 0, lastT = performance.now(), emitAcc = 0;
 const _ep = V3(0,0,0), _ev = V3(0,0,0);
-function syncVehicle(b, obj) {
+function syncVehicle(b, obj, st = steer) {
   obj.position.copy(b.pos); obj.quaternion.copy(b.q);
   for (const wh of b.wheels) {
     const drop = Math.min(Math.max(wh.t - WR, 0.02), b.sus.top + b.sus.drop);
     wh.steer.position.set(wh.hub.x, wh.hub.y + b.sus.top - drop, wh.hub.z);
-    wh.steer.rotation.y = wh.front ? steer : 0; wh.spin.rotation.x = wh.ang;
+    wh.steer.rotation.y = wh.front ? st : 0; wh.spin.rotation.x = wh.ang;
   }
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const rawMs = now - lastT, dt = Math.max(0, Math.min(0.05, rawMs / 1000)); lastT = now;
   if (!carObj) return;
   pollPad();
   if (running && !paused) {
@@ -1446,19 +1828,25 @@ function frame(now) {
     while (acc >= DT && n < 16) { step(DT); acc -= DT; n++; }
     if (n === 16) acc = 0;
     progress(dt);
-    if ((car.up.y < 0.25 || (trailerOn && trl.up.y < 0.1)) && car.vel.length() < 3) { upsideT += dt; if (upsideT > 2.5) { flash(tr(car.up.y < 0.25 ? 'onSide' : 'trlOver'), 1500, true); upsideT = -2; } } else upsideT = Math.min(upsideT, 0);
+    if ((car.up.y < 0.25 || train.some(t => t.up.y < 0.1)) && car.vel.length() < 3) { upsideT += dt; if (upsideT > 2.5) { flash(tr(car.up.y < 0.25 ? 'onSide' : 'trlOver'), 1500, true); upsideT = -2; } } else upsideT = Math.min(upsideT, 0);
     emitAcc += dt;
     if (emitAcc > 1 / 60) {
-      emitAcc = 0; const sp = car.vel.length();
-      for (const b of trailerOn ? [car, trl] : [car]) for (const wh of b.wheels) {
-        if (!wh.contact || (sp < 4 && wh.slip < 1.5)) continue;
+      emitAcc = 0;
+      for (const b of [car, ...train, ...rivals.map(v => v.car)]) for (const wh of b.wheels) {
+        const sp = b.vel.length(); if (!wh.contact || (sp < 4 && wh.slip < 1.5)) continue;
         _ep.set(wh.hub.x, wh.hub.y + b.sus.top - wh.t, wh.hub.z).applyQuaternion(b.q).add(b.pos);
         if (Math.random() < 0.25 + 0.03 * sp + wh.slip * 0.1) emit(_ep, _ev.set((Math.random() - 0.5) * 1.6, 0.8 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6).addScaledVector(b.vel, 0.2), wh.surf === 2 ? ICEC : SPRAY, 0.6 + Math.random() * 0.7, 1.2 + Math.random() * 0.8);
       }
     }
   }
   if (steeringWheel) steeringWheel.quaternion.setFromAxisAngle(SW_AXIS, -steer * 7.5);
-  syncVehicle(car, carObj); trlObj.visible = trailerOn; if (trailerOn) syncVehicle(trl, trlObj);
+  if (running && !paused) watchQuality(rawMs);
+  // fyzika běží po pevných krocích; pro obraz se poloha dopočítá na přesný čas snímku, aby se pohyb necukal
+  const shown = [car, ...train, ...gifts]; for (const v of rivals) shown.push(v.car, ...v.train);
+  for (const b of shown) { (b.keep || (b.keep = V3(0, 0, 0))).copy(b.pos); b.pos.addScaledVector(b.vel, acc); }
+  updTreeShadows(car.pos.x, car.pos.z);
+  syncVehicle(car, carObj); train.forEach((t, k) => syncVehicle(t, trlObjs[k])); for (const v of rivals) { syncVehicle(v.car, v.obj, v.steer); v.train.forEach((t, k) => syncVehicle(t, v.tobj[k], 0)); }
+  if (headlight.visible) { headlight.position.set(0, 0.35, 2.3).applyQuaternion(car.q).add(car.pos); headlight.target.position.set(0, -1.6, 22).applyQuaternion(car.q).add(car.pos); }
   for (const g of gifts) { g.grp.position.copy(g.pos); g.grp.quaternion.copy(g.q); }
   updParticles(dt); updCamera(dt);
   // sněžení kolem kamery
@@ -1475,14 +1863,15 @@ function frame(now) {
   for (const im of twinkle) { if (im.userData.t === tw) continue; im.userData.t = tw; const b = im.userData.base; for (let k = 0; k < b.length; k++) im.setColorAt(k, CL.copy(b[k]).multiplyScalar(((k + tw) % 3) ? 1.0 : 0.35)); im.instanceColor.needsUpdate = true; }
   if (scene.userData.santa) scene.userData.santa.userData.arm.rotation.z = -2.4 + Math.sin(now * 0.006) * 0.35;
   sun.position.copy(car.pos).addScaledVector(SUN, 140); sun.target.position.copy(car.pos);
+  for (const b of shown) b.pos.copy(b.keep);
   beacon.visible = mode !== 'free' && running && !ended;
   if (mode !== 'free' && running) {
-    const c = nextCp < CPS.length ? CPS[nextCp] : (mode === 'race' ? 0 : TR.N - 1);
+    const c = nextCp < CPS.length ? CPS[nextCp] : (onCirc() ? 0 : TR.N - 1);
     beacon.position.set(TR.X[c], H(TR.X[c], TR.Z[c]) + 30, TR.Z[c]); beacon.material.opacity = 0.12 + 0.06 * Math.sin(now * 0.004);
   }
   if (running) {
     $('sv').textContent = Math.round(Math.abs(speedF) * 3.6);
-    $('lt').textContent = fmt(lapT + (mode === 'mission' ? lostCount * 5 : 0)); $('lnum').textContent = lap; $('lcp').textContent = Math.min(nextCp, CPS.length) + ' / ' + CPS.length;
+    $('lt').textContent = fmt(lapT + (isM() ? lostCount * 5 : 0)); if (lvl) { $('lneed').textContent = lvl.need; if (lvl.limit) $('llimit').textContent = fmt(Math.max(0, lvl.limit - lapT)); } $('lnum').textContent = mode === 'vs' ? `${Math.min(lap, vsLaps)} / ${vsLaps}` : lap; if (mode === 'vs') $('lpos').textContent = `${vsPos} / ${rivals.length + 1}`; $('lcp').textContent = (mode === 'vs' && ME.laps < 0 ? 0 : Math.min(nextCp, CPS.length)) + ' / ' + CPS.length;
     $('lgifts').textContent = `${gifts.length - lostCount} / ${gifts.length}`; $('lpen').textContent = `+${lostCount * 5} s`;
     drawMap();
   }
@@ -1494,7 +1883,7 @@ function frame(now) {
 for (const el of ['lap', 'mm', 'spd', 'pause', 'hint']) $(el).classList.add('hidden');
 applyLang(); setStatus('loadingLibs');
 import('https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js').then(m => { CANNON = m; initGiftPhysics(); return loadModels(); }).then(() => {
-  mode = mode || 'mission'; TR = MIS; setTrailer(true);
+  TR = MIS; setTrailers(1);
   placeCar(MIS, 8, 0.9); for (let i = 0; i < 360; i++) step(DT);
   prep(car); updCamera(0.016);
   $('go').disabled = false; setGo('go'); focusDefault(); setStatus('ready', (MIS.L / 1000).toFixed(2), (CIR.L / 1000).toFixed(2));
